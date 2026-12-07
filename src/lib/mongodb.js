@@ -22,6 +22,12 @@ export async function connectToDatabase() {
     });
   }
   
-  cached.conn = await cached.promise;
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    // Don't keep a failed attempt (e.g. cluster paused, DNS miss): let the next request retry
+    cached.promise = null;
+    throw error;
+  }
   return cached.conn;
 }
