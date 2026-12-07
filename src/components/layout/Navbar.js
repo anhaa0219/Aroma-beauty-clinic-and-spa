@@ -5,15 +5,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Crown, Menu, UserRound, X } from 'lucide-react';
 import useCustomer from '@/hooks/useCustomer';
-import BrandLogo from '@/components/layout/BrandLogo';
+import Image from 'next/image';
 
 const NAV_LINKS = [
-  { name: 'Treatments', path: '/services' },
+  { name: 'Үйлчилгээ', path: '/services' },
   { name: 'SoCheck', path: '/socheck' },
-  { name: 'Clinic', path: '/clinic' },
-  { name: 'Our Team', path: '/staff' },
-  { name: 'About', path: '/about' },
-  { name: 'Contact', path: '/contact' },
+  { name: 'Клиник', path: '/clinic' },
+  { name: 'Мэргэжилтнүүд', path: '/staff' },
+  { name: 'Бүтээгдэхүүн', path: '/shop' },
+  { name: 'Бидний тухай', path: '/about' },
+  { name: 'Холбоо барих', path: '/contact' },
 ];
 
 // Login link for guests, account link (with Loyalty Member crown) for logged-in customers
@@ -69,7 +70,7 @@ function BookNowButton({ onClick, className = '' }) {
       onClick={onClick}
       className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-6 rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
     >
-      <span className="relative z-10">Book Now</span>
+      <span className="relative z-10">Цаг захиалах</span>
       <ArrowRight className="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5" />
       {/* Shiny sweep */}
       <span className="absolute inset-0 translate-x-[-150%] bg-linear-to-r from-transparent via-white/30 to-transparent skew-x-[-30deg] group-hover:translate-x-[150%] transition-transform duration-700 ease-in-out" />
@@ -89,8 +90,12 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
       <div className="max-w-7xl mx-auto h-16 md:h-20 px-4 md:px-8 flex items-center justify-between gap-6">
         {/* Brand Logo */}
-        <Link href="/" onClick={closeMenu} className="flex items-center shrink-0 hover:opacity-80 transition-opacity">
-          <BrandLogo variant="light" priority className="h-12 md:h-16" />
+        <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
+          <Image src="/logo-mark.png" alt="" width={408} height={380} priority className="h-11 md:h-14 w-auto" />
+          <span className="flex flex-col leading-none">
+            <span className="text-[22px] md:text-[26px] font-light tracking-[0.28em] text-foreground">AROMA</span>
+            <span className="mt-1 text-[8px] md:text-[9px] font-medium tracking-[0.2em] uppercase text-foreground/60 whitespace-nowrap">Beauty Clinic &amp; Spa</span>
+          </span>
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
@@ -120,7 +125,7 @@ export default function Navbar() {
         <button
           className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
-          aria-label="Toggle menu"
+          aria-label="Цэс нээх"
           aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

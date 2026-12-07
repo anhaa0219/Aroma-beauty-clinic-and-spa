@@ -1,37 +1,43 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Clock, Minus, Plus, Search, Users } from 'lucide-react';
 import { servicesList, clinicList } from '@/lib/data';
 import Navbar from '@/components/layout/Navbar';
+import Steps from '@/components/booking/BookingSteps';
 import { WORKER_COUNT, findService, serializeItems } from '@/lib/schedule';
+import { formatMoney } from '@/lib/formatters';
 
-// Helper function for nice section titles
-const getCategoryTitle = (category) => {
-  switch (category) {
-    case 'Body Spa': return '🌿 Биеийн Спа (Body Spa)';
-    case 'Facial': return '✨ Нүүрний Арчилгаа (Facial)';
-    case 'Hair': return '💆‍♀️ Үсний Эмчилгээ (Hair)';
-    case 'Clinic': return '💉 Клиник (Clinic)'; // In case you add clinic items here
-    default: return category || 'Бусад (Other)';
-  }
+const CATEGORY_LABELS = {
+  'Body Spa': 'Биеийн спа',
+  Facial: 'Нүүрний арчилгаа',
+  Hair: 'Үсний эмчилгээ',
+  Mesotherapy: 'Мезотерапи',
+  Botox: 'Ботокс',
+  Filler: 'Филлер',
+  Peeling: 'Пилинг',
+  Threads: 'Утсан лифтинг',
 };
+const categoryLabel = (c) => CATEGORY_LABELS[c] || c || 'Бусад';
 
 const bookableServices = [
   ...servicesList,
-  ...clinicList.map((service) => ({ ...service, category: 'Clinic' })),
+  ...clinicList.map((service) => ({ ...service, category: service.category || 'Clinic' })),
 ];
+const CATEGORIES = [...new Set(bookableServices.map((s) => s.category || 'Other'))];
 
 function BookingStepOneContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   // { serviceId: quantity } — each unit is one person, i.e. one worker
-  // (a service can be preselected from the Treatments page)
   const [quantities, setQuantities] = useState(() => {
     const id = searchParams.get('serviceId');
     return findService(id) ? { [id]: 1 } : {};
   });
+  const [category, setCategory] = useState('all');
+  const [query, setQuery] = useState('');
 
   const totalPeople = Object.values(quantities).reduce((sum, q) => sum + q, 0);
   const totalPrice = Object.entries(quantities).reduce(
@@ -39,6 +45,7 @@ function BookingStepOneContent() {
     0
   );
   const isFull = totalPeople >= WORKER_COUNT;
+  const selected = Object.entries(quantities).map(([id, qty]) => ({ service: findService(id), qty }));
 
   const changeQuantity = (serviceId, delta) =>
     setQuantities((prev) => {
@@ -51,141 +58,180 @@ function BookingStepOneContent() {
     });
 
   const handleContinue = () => {
-    if (totalPeople > 0) {
-      const items = Object.entries(quantities).map(([serviceId, quantity]) => ({ serviceId, quantity }));
-      // Send the user to the Time page with their choices attached to the URL
-      router.push(`/booking/time?items=${serializeItems(items)}`);
-    }
+    if (totalPeople === 0) return;
+    const items = Object.entries(quantities).map(([serviceId, quantity]) => ({ serviceId, quantity }));
+    router.push(`/booking/time?items=${serializeItems(items)}`);
   };
 
-  // Group the services by their category
-  const groupedServices = bookableServices.reduce((acc, service) => {
-    // If a service is missing a category, it goes to 'Other'
-    const cat = service.category || 'Other';
-    if (!acc[cat]) {
-      acc[cat] = [];
-    }
-    acc[cat].push(service);
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return bookableServices.filter(
+      (s) =>
+        (category === 'all' || (s.category || 'Other') === category) &&
+        (!q || s.name.toLowerCase().includes(q) || (s.description || '').toLowerCase().includes(q))
+    );
+  }, [category, query]);
+
+  const grouped = visible.reduce((acc, s) => {
+    const cat = s.category || 'Other';
+    (acc[cat] ||= []).push(s);
     return acc;
   }, {});
 
+  const chip = (active) =>
+    `shrink-0 px-4 h-9 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
+      active ? 'bg-primary text-primary-foreground border-primary' : 'bg-card text-foreground/75 border-border hover:border-primary/50'
+    }`;
+
   return (
-    <div className='w-full flex flex-col'>
-      <Navbar/>
-      <div className="max-w-4xl mx-auto py-12 px-4 text-foreground w-full">
-        <button 
-          onClick={() => router.back()} 
-          className="mb-6 text-primary font-medium hover:opacity-70 flex items-center transition-opacity"
+    <div className="w-full flex flex-col">
+      <Navbar />
+      <div className="max-w-6xl mx-auto py-10 px-4 text-foreground w-full pb-32 lg:pb-10">
+        <button
+          onClick={() => router.back()}
+          className="mb-6 text-primary font-medium hover:opacity-70 inline-flex items-center gap-1 transition-opacity cursor-pointer"
         >
-          &larr; Back
+          <ArrowLeft className="w-4 h-4" /> Буцах
         </button>
-        
-        <h1 className="text-4xl font-extrabold tracking-tight mb-10 text-primary text-center">
-          Book Your Appointment
+
+        <Steps current={0} />
+
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-2 text-primary text-center">
+          Үйлчилгээгээ сонгоно уу
         </h1>
+        <p className="text-center text-muted-foreground mb-8">
+          Нэг үйлчилгээ = нэг хүн. Нэг удаад {WORKER_COUNT} хүртэл хүн захиалах боломжтой.
+        </p>
 
-        {/* --- 1. SERVICE SELECTION (Categorized) --- */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold mb-6 text-primary bg-secondary p-3 rounded-lg">
-            1. Select Treatments
-          </h2>
-          <p className="text-sm text-muted-foreground mb-6 -mt-2">
-            Хэдэн хүн үйлчлүүлэх вэ? Нэг эмчилгээ = нэг хүн. Нэг удаад {WORKER_COUNT} хүртэл хүн захиалах боломжтой.
-            <br />
-            How many people are coming? Each treatment is one person. Book up to {WORKER_COUNT} at once.
-          </p>
+        <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
+          {/* ---- LEFT: search, categories, list ---- */}
+          <div className="min-w-0">
+            <div className="relative mb-4">
+              <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Үйлчилгээ хайх..."
+                className="w-full h-12 pl-11 pr-4 rounded-2xl border border-border bg-card focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
 
-          {Object.entries(groupedServices).map(([category, services]) => (
-            <div key={category} className="mb-8">
-              
-              {/* Category Header */}
-              <h3 className="text-lg font-bold text-foreground mb-4 border-b border-border pb-2">
-                {getCategoryTitle(category)}
-              </h3>
-              
-              {/* Category Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {services.map((service) => {
-                  const qty = quantities[service.id] || 0;
-                  return (
-                    <div
-                      key={service.id}
-                      onClick={() => qty === 0 && changeQuantity(service.id, 1)}
-                      className={`border p-6 rounded-lg transition-all ${
-                        qty > 0
-                          ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-md' // Highlighted Marine Blue style
-                          : isFull
-                            ? 'border-border bg-card opacity-60'
-                            : 'border-border bg-card hover:border-primary/50 cursor-pointer'
-                      }`}
-                    >
-                      <h4 className="text-md font-semibold mb-2 leading-tight">{service.name}</h4>
-                      <div className="flex justify-between items-center text-sm mt-4">
-                        <span className="text-muted-foreground flex items-center gap-1">
-                          ⏱️ {service.durationMinutes} мин
-                        </span>
-                        <span className="font-bold text-primary text-lg">
-                          {/* Crash-proof price check */}
-                          {service.price ? `₮${service.price.toLocaleString()}` : 'Үнэ лавлах'}
-                        </span>
-                      </div>
-                      {qty > 0 && (
-                        <div className="flex items-center justify-between mt-4 pt-4 border-t border-primary/10">
-                          <span className="text-sm font-medium text-foreground">Хүний тоо (People)</span>
-                          <div className="flex items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => changeQuantity(service.id, -1)}
-                              aria-label="Remove one"
-                              className="w-8 h-8 rounded-full border border-primary text-primary font-bold hover:bg-primary/10"
-                            >
-                              −
+            <div className="sticky top-16 md:top-20 z-20 -mx-4 px-4 py-3 bg-background/90 backdrop-blur flex gap-2 overflow-x-auto">
+              <button className={chip(category === 'all')} onClick={() => setCategory('all')}>Бүгд</button>
+              {CATEGORIES.map((c) => (
+                <button key={c} className={chip(category === c)} onClick={() => setCategory(c)}>
+                  {categoryLabel(c)}
+                </button>
+              ))}
+            </div>
+
+            {visible.length === 0 && (
+              <p className="text-center text-muted-foreground py-16">«{query}» гэсэн үйлчилгээ олдсонгүй.</p>
+            )}
+
+            {Object.entries(grouped).map(([cat, services]) => (
+              <section key={cat} className="mt-6">
+                <h2 className="text-lg font-bold mb-3">{categoryLabel(cat)}</h2>
+                <div className="flex flex-col gap-3">
+                  {services.map((service) => {
+                    const qty = quantities[service.id] || 0;
+                    return (
+                      <div
+                        key={service.id}
+                        className={`rounded-2xl border p-4 sm:p-5 flex items-center gap-4 transition-all ${
+                          qty > 0 ? 'border-primary bg-primary/5 ring-2 ring-primary/15' : 'border-border bg-card hover:border-primary/40'
+                        }`}
+                      >
+                        <div className="min-w-0 grow">
+                          <h3 className="font-bold leading-snug">{service.name}</h3>
+                          {service.description && (
+                            <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{service.description}</p>
+                          )}
+                          <p className="text-sm mt-2 flex items-center gap-3">
+                            <span className="inline-flex items-center gap-1 text-muted-foreground">
+                              <Clock className="w-3.5 h-3.5" /> {service.durationMinutes} мин
+                            </span>
+                            <span className="font-bold text-primary">
+                              {service.price ? formatMoney(service.price) : 'Үнэ лавлах'}
+                            </span>
+                          </p>
+                        </div>
+
+                        {qty === 0 ? (
+                          <button
+                            onClick={() => changeQuantity(service.id, 1)}
+                            disabled={isFull}
+                            className="shrink-0 h-10 px-5 rounded-full border border-primary text-primary text-sm font-bold hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                          >
+                            Нэмэх
+                          </button>
+                        ) : (
+                          <div className="shrink-0 flex items-center gap-2">
+                            <button onClick={() => changeQuantity(service.id, -1)} aria-label="Хасах"
+                              className="w-9 h-9 rounded-full border border-primary text-primary inline-flex items-center justify-center hover:bg-primary/10 cursor-pointer">
+                              <Minus className="w-4 h-4" />
                             </button>
-                            <span className="w-4 text-center font-bold text-primary">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={() => changeQuantity(service.id, 1)}
-                              disabled={isFull}
-                              aria-label="Add one"
-                              className="w-8 h-8 rounded-full border border-primary text-primary font-bold hover:bg-primary/10 disabled:opacity-30 disabled:cursor-not-allowed"
-                            >
-                              +
+                            <span className="w-5 text-center font-bold text-primary">{qty}</span>
+                            <button onClick={() => changeQuantity(service.id, 1)} disabled={isFull} aria-label="Нэмэх"
+                              className="w-9 h-9 rounded-full border border-primary text-primary inline-flex items-center justify-center hover:bg-primary/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
+                              <Plus className="w-4 h-4" />
                             </button>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              
-            </div>
-          ))}
-        </div>
-
-        {/* --- CONTINUE BUTTON --- */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 sticky bottom-4 bg-background/80 backdrop-blur-sm p-4 rounded-xl">
-          <div className="text-sm">
-            <p className="font-bold text-primary">
-              {totalPeople} / {WORKER_COUNT} хүн (people)
-            </p>
-            {totalPeople > 0 && (
-              <p className="text-muted-foreground">Нийт: ₮{totalPrice.toLocaleString()}</p>
-            )}
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
-          <button
-            onClick={handleContinue}
-            disabled={totalPeople === 0}
-            className={`px-8 py-3 rounded-md text-lg font-bold transition-all shadow-md ${
-              totalPeople > 0
-                ? 'bg-primary text-primary-foreground hover:opacity-90 transform hover:-translate-y-0.5'
-                : 'bg-muted text-muted-foreground cursor-not-allowed opacity-70'
-            }`}
-          >
-            Continue to Date & Time
-          </button>
+
+          {/* ---- RIGHT: summary (desktop) ---- */}
+          <aside className="hidden lg:flex flex-col gap-4 sticky top-28 rounded-3xl bg-primary text-primary-foreground p-6 shadow-xl">
+            <h2 className="font-bold text-lg">Таны захиалга</h2>
+            {selected.length === 0 ? (
+              <p className="text-sm opacity-75">Үйлчилгээ сонгоогүй байна. Зүүн талаас «Нэмэх» дарна уу.</p>
+            ) : (
+              <ul className="flex flex-col gap-3 text-sm">
+                {selected.map(({ service, qty }) => (
+                  <li key={service.id} className="flex justify-between gap-3">
+                    <span>{service.name}{qty > 1 && <b> × {qty}</b>}</span>
+                    <span className="shrink-0 opacity-90">{service.price ? formatMoney(service.price * qty) : '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="flex items-center gap-2 text-sm opacity-90">
+              <Users className="w-4 h-4" /> {totalPeople} / {WORKER_COUNT} хүн
+            </p>
+            <div className="flex items-end justify-between border-t border-white/20 pt-4">
+              <span className="text-sm opacity-80">Нийт</span>
+              <span className="text-2xl font-extrabold">{formatMoney(totalPrice)}</span>
+            </div>
+            <button
+              onClick={handleContinue}
+              disabled={totalPeople === 0}
+              className="w-full py-3.5 rounded-2xl font-extrabold bg-white text-primary inline-flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-40 disabled:hover:translate-y-0 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Өдөр, цаг сонгох <ArrowRight className="w-4 h-4" />
+            </button>
+          </aside>
         </div>
-        
+      </div>
+
+      {/* ---- Mobile bottom bar ---- */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur border-t border-border p-4 flex items-center justify-between gap-4">
+        <div className="text-sm">
+          <p className="font-bold text-primary">{totalPeople} / {WORKER_COUNT} хүн</p>
+          <p className="text-muted-foreground">{totalPeople > 0 ? formatMoney(totalPrice) : 'Үйлчилгээ сонгоно уу'}</p>
+        </div>
+        <button
+          onClick={handleContinue}
+          disabled={totalPeople === 0}
+          className="h-12 px-6 rounded-full bg-primary text-primary-foreground font-bold inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Үргэлжлүүлэх <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );
@@ -193,7 +239,7 @@ function BookingStepOneContent() {
 
 export default function BookingStepOne() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-primary">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-primary">Ачаалж байна...</div>}>
       <BookingStepOneContent />
     </Suspense>
   );

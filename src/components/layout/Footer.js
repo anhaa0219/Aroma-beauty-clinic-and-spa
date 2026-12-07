@@ -4,13 +4,14 @@ import { salonInfo } from '@/lib/data';
 import BrandLogo from '@/components/layout/BrandLogo';
 
 const QUICK_LINKS = [
-  { name: 'Home', path: '/' },
-  { name: 'Treatments', path: '/services' },
+  { name: 'Нүүр', path: '/' },
+  { name: 'Үйлчилгээ', path: '/services' },
   { name: 'SoCheck', path: '/socheck' },
-  { name: 'Clinic', path: '/clinic' },
-  { name: 'Our Team', path: '/staff' },
-  { name: 'About', path: '/about' },
-  { name: 'Contact', path: '/contact' },
+  { name: 'Клиник', path: '/clinic' },
+  { name: 'Мэргэжилтнүүд', path: '/staff' },
+  { name: 'Бүтээгдэхүүн', path: '/shop' },
+  { name: 'Бидний тухай', path: '/about' },
+  { name: 'Холбоо барих', path: '/contact' },
 ];
 
 const ACCOUNT_LINKS = [

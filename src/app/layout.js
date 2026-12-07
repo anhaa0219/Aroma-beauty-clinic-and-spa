@@ -8,9 +8,27 @@ const montserrat = Montserrat({
   display: 'swap',
 });
 
+const SITE_URL = 'https://aromaspa.mn';
+const DESCRIPTION =
+  'Aroma Beauty Clinic & Spa — Улаанбаатар, Маршал Таун дахь Thalgo далайн замагт спа, нүүр биеийн арчилгаа, массаж. Цагаа онлайнаар захиалаарай.';
+
 export const metadata = {
-  title: 'Aroma Spa',
-  description: 'Book your appointment online.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Aroma Beauty Clinic & Spa | Улаанбаатар',
+    template: '%s | Aroma Spa',
+  },
+  description: DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'mn_MN',
+    siteName: 'Aroma Beauty Clinic & Spa',
+    url: SITE_URL,
+    title: 'Aroma Beauty Clinic & Spa | Улаанбаатар',
+    description: DESCRIPTION,
+    images: [{ url: '/aroma.jpg' }],
+  },
 };
 
 export default function RootLayout({ children }) {

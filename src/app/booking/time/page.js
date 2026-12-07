@@ -4,44 +4,13 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, Users } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
+import Steps from '@/components/booking/BookingSteps';
 import CalendarPicker from '@/components/booking/CalendarPicker';
 import TimeSlotPicker from '@/components/booking/TimeSlotPicker';
 import { BOOKING_WINDOW_DAYS, describeItems, parseItems, salonNow, serializeItems } from '@/lib/schedule';
 import { addDays, formatDateMn, formatMoney } from '@/lib/formatters';
 
-const STEPS = ['Үйлчилгээ', 'Өдөр, цаг', 'Баталгаажуулах'];
 const WEEKDAY_SHORT = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
-
-function Steps({ current }) {
-  return (
-    <ol className="flex items-center justify-center gap-2 sm:gap-4 mb-10">
-      {STEPS.map((label, i) => {
-        const state = i < current ? 'done' : i === current ? 'current' : 'todo';
-        return (
-          <li key={label} className="flex items-center gap-2 sm:gap-4">
-            <span className="flex items-center gap-2">
-              <span
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                  state === 'current'
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
-                    : state === 'done'
-                      ? 'bg-primary/15 text-primary'
-                      : 'bg-muted text-muted-foreground'
-                }`}
-              >
-                {state === 'done' ? '✓' : i + 1}
-              </span>
-              <span className={`hidden sm:inline text-sm font-semibold ${state === 'current' ? 'text-foreground' : 'text-muted-foreground'}`}>
-                {label}
-              </span>
-            </span>
-            {i < STEPS.length - 1 && <span className="w-6 sm:w-12 h-px bg-border" />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 function BookingTimeContent() {
   const router = useRouter();
@@ -75,12 +44,12 @@ function BookingTimeContent() {
           setSlots(data.slots);
         } else {
           setSlots(null);
-          setError(data.error || 'Could not load availability.');
+          setError(data.error || 'Сул цагийг ачаалж чадсангүй.');
         }
       } catch (err) {
         if (err.name === 'AbortError') return;
         console.error('Error fetching availability:', err);
-        setError('Network error. Please try again.');
+        setError('Сүлжээний алдаа. Дахин оролдоно уу.');
       } finally {
         if (!controller.signal.aborted) setLoadingSlots(false);
       }
@@ -108,8 +77,8 @@ function BookingTimeContent() {
   if (!order) {
     return (
       <div className="max-w-4xl mx-auto py-12 px-4 text-center">
-        <p className="text-xl text-primary mb-4">Missing booking details.</p>
-        <button onClick={() => router.push('/booking')} className="text-primary underline">Start Over</button>
+        <p className="text-xl text-primary mb-4">Захиалгын мэдээлэл дутуу байна.</p>
+        <button onClick={() => router.push('/booking')} className="text-primary underline">Эхнээс нь эхлэх</button>
       </div>
     );
   }
@@ -250,7 +219,7 @@ function BookingTimeContent() {
 
 export default function BookingTimePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-primary">Loading calendar...</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-primary">Календарь ачаалж байна...</div>}>
       <BookingTimeContent />
     </Suspense>
   );
