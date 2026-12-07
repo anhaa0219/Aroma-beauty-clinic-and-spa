@@ -11,7 +11,6 @@ const NAV_LINKS = [
   { name: 'Үйлчилгээ', path: '/services' },
   { name: 'SoCheck', path: '/socheck' },
   { name: 'Клиник', path: '/clinic' },
-  { name: 'Мэргэжилтнүүд', path: '/staff' },
   { name: 'Бүтээгдэхүүн', path: '/shop' },
   { name: 'Бидний тухай', path: '/about' },
   { name: 'Холбоо барих', path: '/contact' },
@@ -68,7 +67,7 @@ function BookNowButton({ onClick, className = '' }) {
     <Link
       href="/booking"
       onClick={onClick}
-      className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-6 rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
+      className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-5 rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
     >
       <span className="relative z-10">Цаг захиалах</span>
       <ArrowRight className="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -88,7 +87,7 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
-      <div className="max-w-7xl mx-auto h-16 md:h-20 px-4 md:px-8 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
           <Image src="/logo-mark.png" alt="" width={408} height={380} priority className="h-11 md:h-14 w-auto" />
@@ -99,12 +98,12 @@ export default function Navbar() {
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="hidden xl:flex items-center gap-0.5">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className={`h-10 inline-flex items-center px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`h-10 inline-flex items-center px-3 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
                 isActive(link.path)
                   ? 'bg-primary/10 text-primary font-semibold'
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'
@@ -116,14 +115,14 @@ export default function Navbar() {
         </div>
 
         {/* --- DESKTOP ACTIONS --- */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        <div className="hidden xl:flex items-center gap-2 shrink-0">
           <AccountLink customer={customer} />
           <BookNowButton />
         </div>
 
         {/* --- MOBILE TOGGLE --- */}
         <button
-          className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
+          className="xl:hidden w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
           aria-label="Цэс нээх"
           aria-expanded={isMobileMenuOpen}
@@ -134,7 +133,7 @@ export default function Navbar() {
 
       {/* --- MOBILE MENU --- */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-xl px-4 pb-6 pt-2 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="xl:hidden absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-xl px-4 pb-6 pt-2 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <Link

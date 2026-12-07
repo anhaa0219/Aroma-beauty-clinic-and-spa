@@ -39,7 +39,7 @@ export default function HomePage() {
           <span className="text-primary tracking-[0.3em] uppercase text-sm font-bold mb-4 drop-shadow-md">
             Тайван амгалангийн орон зай
           </span>
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-white drop-shadow-xl">
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-white text-balance drop-shadow-xl">
             Aroma Beauty Clinic & Spa
           </h1>
           <p className="text-xl text-gray-200 max-w-2xl mx-auto mb-10 font-light drop-shadow-md">
