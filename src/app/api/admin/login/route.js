@@ -6,7 +6,13 @@ export async function POST(req) {
   try {
     const { username, password } = await req.json();
 
-    if (username === process.env.ADMIN_USERNAME && password === process.env.ADMIN_PASSWORD) {
+    const admins = [
+      [process.env.ADMIN_USERNAME, process.env.ADMIN_PASSWORD],
+      [process.env.ADMIN2_USERNAME, process.env.ADMIN2_PASSWORD],
+    ];
+    const isAdmin = admins.some(([u, p]) => u && p && username === u && password === p);
+
+    if (isAdmin) {
       // Signed token instead of a static value, so the cookie can't be forged
       const cookieStore = await cookies();
       cookieStore.set(ADMIN_COOKIE, createAdminToken(), {
