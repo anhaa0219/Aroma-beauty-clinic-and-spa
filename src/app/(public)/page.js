@@ -59,13 +59,13 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-background z-0"></div>
         
         <div className="relative z-10 flex flex-col items-center mt-16 max-w-4xl">
-          <span className="text-primary tracking-[0.3em] uppercase text-sm font-bold mb-4 drop-shadow-md">
+          <span className="text-white tracking-[0.3em] uppercase text-sm font-bold mb-4 drop-shadow-lg">
             Тайван амгалангийн орон зай
           </span>
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-white text-balance drop-shadow-xl">
             Aroma Beauty Clinic & Spa
           </h1>
-          <p className="text-xl text-gray-200 max-w-2xl mx-auto mb-10 font-light drop-shadow-md">
+          <p className="text-xl text-white max-w-2xl mx-auto mb-10 font-normal drop-shadow-lg">
             Улаанбаатар хотын төвд орчин үеийн гоо сайхны эмчилгээ, гүн амралтыг мэдрээрэй.
           </p>
           
