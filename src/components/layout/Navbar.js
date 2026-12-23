@@ -17,18 +17,20 @@ const NAV_LINKS = [
 ];
 
 // Login link for guests, account link (with Loyalty Member crown) for logged-in customers
-function AccountLink({ customer, onClick, className = '' }) {
+function AccountLink({ customer, onClick, compact = false, className = '' }) {
+  // Compact: only the icon until there is room for the words, so the menu links aren't squeezed
+  const words = compact ? 'xl:max-[1699px]:sr-only' : '';
   if (customer.status === 'loading') {
-    return <span className={`h-10 w-28 rounded-full bg-muted/60 animate-pulse ${className}`} />;
+    return <span className={`h-10 ${compact ? 'w-10 min-[1700px]:w-28' : 'w-28'} rounded-full bg-muted/60 animate-pulse ${className}`} />;
   }
   if (customer.status !== 'customer') {
     return (
       <Link
         href="/login"
         onClick={onClick}
-        className={`h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
+        className={`h-10 inline-flex items-center justify-center gap-2 rounded-full ${compact ? 'px-3 min-[1700px]:px-4' : 'px-4'} text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
       >
-        <UserRound className="w-4 h-4" /> Нэвтрэх
+        <UserRound className="w-4 h-4" /> <span className={words}>Нэвтрэх</span>
       </Link>
     );
   }
@@ -37,7 +39,7 @@ function AccountLink({ customer, onClick, className = '' }) {
     <Link
       href="/account"
       onClick={onClick}
-      className={`h-10 inline-flex items-center justify-center gap-2 pl-1.5 pr-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
+      className={`h-10 inline-flex items-center justify-center gap-2 pl-1.5 ${compact ? 'pr-1.5 min-[1700px]:pr-4' : 'pr-4'} rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
         loyalty?.isMember
           ? 'bg-linear-to-r from-amber-100 to-amber-50 text-amber-900 border border-amber-300'
           : 'bg-muted text-foreground border border-border hover:border-primary/40'
@@ -51,12 +53,12 @@ function AccountLink({ customer, onClick, className = '' }) {
         {loyalty?.isMember ? <Crown className="w-4 h-4" /> : <UserRound className="w-4 h-4" />}
       </span>
       {loyalty?.isMember ? (
-        <span className="leading-none text-left">
+        <span className={`leading-none text-left ${words}`}>
           <span className="block text-[13px] font-bold">Loyalty Member</span>
           <span className="block text-[10px] font-medium opacity-75 mt-0.5">{loyalty.daysLeft} хоног үлдсэн</span>
         </span>
       ) : (
-        <span className="truncate max-w-20 2xl:max-w-36">{user.name || 'Миний бүртгэл'}</span>
+        <span className={`truncate max-w-36 ${words}`}>{user.name || 'Миний бүртгэл'}</span>
       )}
     </Link>
   );
@@ -87,7 +89,7 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
-      <div className="max-w-[90rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
+      <div className="max-w-[90rem] min-[1700px]:max-w-[100rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
           <Image src="/logo-mark.png" alt="" width={408} height={380} priority className="h-11 md:h-14 w-auto" />
@@ -98,12 +100,12 @@ export default function Navbar() {
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
-        <div className="hidden xl:flex items-center gap-0.5">
+        <div className="hidden xl:flex items-center gap-2 min-[106.25rem]:gap-5">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className={`h-10 inline-flex items-center px-1.5 2xl:px-3 rounded-full text-[15px] 2xl:text-base font-medium whitespace-nowrap transition-colors ${
+              className={`h-10 inline-flex items-center px-3 2xl:px-4 rounded-full text-[15px] 2xl:text-base font-medium whitespace-nowrap transition-colors ${
                 isActive(link.path)
                   ? 'bg-primary/10 text-primary font-semibold'
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'
@@ -116,7 +118,7 @@ export default function Navbar() {
 
         {/* --- DESKTOP ACTIONS --- */}
         <div className="hidden xl:flex items-center gap-2 shrink-0">
-          <AccountLink customer={customer} />
+          <AccountLink customer={customer} compact />
           <BookNowButton />
         </div>
 

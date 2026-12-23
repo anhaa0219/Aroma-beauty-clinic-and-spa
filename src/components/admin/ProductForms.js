@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { Camera } from 'lucide-react';
-import FormDialog, { Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
+import { useState } from 'react';
+import FormDialog, { CheckField, Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
+import PhotoField from '@/components/admin/PhotoField';
 import { adminFetch } from '@/lib/adminFetch';
-import { shrinkPhoto } from '@/lib/shrinkPhoto';
 
 const TEXTS = ['name', 'brand', 'tagline', 'description', 'size', 'usage', 'notice', 'taxCode'];
 
@@ -16,24 +14,11 @@ export function ProductForm({ product, onClose, onSaved }) {
     oldPrice: product?.oldPrice ? String(product.oldPrice) : '',
     stock: product ? String(Math.max(0, product.stock)) : '',
   }));
-  const [photo, setPhoto] = useState(null); // { blob, cutout, preview } for a newly chosen file
-  const [photoError, setPhotoError] = useState('');
+  const [photo, setPhoto] = useState(null); // { blob, cutout } for a newly chosen file
+  const [featured, setFeatured] = useState(!!product?.featured);
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const text = (key, props) => <input {...props} value={form[key]} onChange={(e) => set(key)(e.target.value)} className={adminInput} />;
   const area = (key, rows) => <textarea rows={rows} value={form[key]} onChange={(e) => set(key)(e.target.value)} className={adminInput} />;
-
-  useEffect(() => () => photo && URL.revokeObjectURL(photo.preview), [photo]);
-
-  const choosePhoto = async (file) => {
-    if (!file) return;
-    setPhotoError('');
-    try {
-      const result = await shrinkPhoto(file);
-      setPhoto({ ...result, preview: URL.createObjectURL(result.blob) });
-    } catch {
-      setPhotoError('Энэ зургийг уншиж чадсангүй. JPG эсвэл PNG зураг сонгоно уу.');
-    }
-  };
 
   const save = async () => {
     if (!photo && !product?.image) return 'Зургаа оруулна уу';
@@ -45,6 +30,7 @@ export function ProductForm({ product, onClose, onSaved }) {
       ...Object.fromEntries(TEXTS.map((k) => [k, form[k]])),
       price: Number(form.price),
       oldPrice: Number(form.oldPrice) || 0,
+      featured,
     };
     // Untouched stock isn't sent: a sale made while this form was open must not be undone
     if (!product || Number(form.stock) !== Math.max(0, product.stock)) body.stock = Number(form.stock);
@@ -65,30 +51,9 @@ export function ProductForm({ product, onClose, onSaved }) {
     onSaved();
   };
 
-  const image = photo?.preview || product?.image;
-
   return (
     <FormDialog title={product ? 'Бараа засах' : 'Бараа нэмэх'} onClose={onClose} onSave={save} onDelete={product && remove}>
-      <div>
-        <label className="group relative flex aspect-[2/1] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted text-center focus-within:border-primary hover:border-primary">
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => choosePhoto(e.target.files?.[0])} />
-          {image ? (
-            <>
-              <Image src={image} alt="" fill unoptimized className="object-contain" />
-              <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-background px-4 py-2 text-sm font-bold shadow">
-                <Camera className="h-4 w-4" /> Солих
-              </span>
-            </>
-          ) : (
-            <>
-              <Camera className="h-8 w-8 text-primary" />
-              <span className="font-bold">Зураг оруулах</span>
-              <span className="px-6 text-xs text-muted-foreground">Цагаан дэвсгэртэй зураг хамгийн гоё харагдана</span>
-            </>
-          )}
-        </label>
-        {photoError && <p role="alert" className="mt-2 text-sm text-rose-700">{photoError}</p>}
-      </div>
+      <PhotoField current={product?.image} hint="Цагаан дэвсгэртэй зураг хамгийн гоё харагдана" onChange={setPhoto} />
 
       <Field label="Барааны нэр">{text('name', { maxLength: 120 })}</Field>
       <div className="grid grid-cols-2 gap-4">
@@ -96,6 +61,7 @@ export function ProductForm({ product, onClose, onSaved }) {
         <Field label="Үлдэгдэл"><NumberInput value={form.stock} onChange={set('stock')} /></Field>
       </div>
       <Field label="Тайлбар">{area('description', 4)}</Field>
+      <CheckField checked={featured} onChange={setFeatured}>Нүүр хуудсанд хамгийн түрүүнд харуулах</CheckField>
 
       <details open={!!product} className="rounded-2xl border border-border">
         <summary className="cursor-pointer px-4 py-3 font-bold">Нэмэлт мэдээлэл <span className="font-normal text-muted-foreground">(заавал биш)</span></summary>

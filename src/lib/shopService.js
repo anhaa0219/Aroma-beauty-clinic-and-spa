@@ -42,6 +42,7 @@ const toPublic = (p, held) => ({
   usage: p.usage || '',
   notice: p.notice || '',
   taxCode: p.taxCode || '',
+  featured: !!p.featured,
   available: Math.max(0, p.stock - (held[String(p._id)] || 0)),
 });
 

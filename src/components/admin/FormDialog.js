@@ -17,6 +17,15 @@ export function Field({ label, hint, children }) {
   );
 }
 
+export function CheckField({ checked, onChange, children }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 shrink-0 accent-primary" />
+      <span>{children}</span>
+    </label>
+  );
+}
+
 /** "189 900" while typing; the parent keeps plain digits. */
 export function NumberInput({ value, onChange, ...props }) {
   return (

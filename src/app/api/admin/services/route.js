@@ -17,7 +17,7 @@ function readFields(body) {
   if (!isInt(body.price, 0, 100_000_000)) return { error: 'Үнээ зөв бичнэ үү' };
   if (!isInt(body.durationMinutes, 5, 600)) return { error: 'Хугацаагаа минутаар бичнэ үү (5–600)' };
   const description = typeof body.description === 'string' ? body.description.trim().slice(0, 1000) : '';
-  return { fields: { name, category: body.category, price: body.price, durationMinutes: body.durationMinutes, description } };
+  return { fields: { name, category: body.category, price: body.price, durationMinutes: body.durationMinutes, description, featured: body.featured === true } };
 }
 
 const done = (body = {}, status = 200) => {

@@ -1,9 +1,18 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { salonInfo } from "@/lib/data";
+import { ArrowRight } from 'lucide-react';
+import Drift from '@/components/home/Drift';
+import { NewsRow, ProductCard, ProductSpotlight, ServiceCard, SpecialCard } from '@/components/home/HomeCards';
+import { salonInfo } from '@/lib/data';
+import { homeNews } from '@/lib/newsStore';
 import { getCachedServices } from '@/lib/serviceStore';
+import { listProducts } from '@/lib/shopService';
 
 export const dynamic = 'force-dynamic';
+
+const MAX_PRODUCTS = 5;
+const MAX_SERVICES = 5;
+const MOVES_FROM = 5; // fewer cards than this stand still
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -15,165 +24,160 @@ const jsonLd = {
   openingHours: 'Mo-Su 09:00-20:00',
 };
 
-async function FeaturedServices() {
-  // The rest of the home page must work even if the database doesn't answer
+const REASONS = [
+  { title: 'Далайн эдгээлт', text: 'Далайн эрдэс бодисоор баялаг Thalgo брэндийн бүтээгдэхүүн арьс, биеийг тань сэргээнэ.' },
+  { title: 'Туршлагатай мэргэжилтнүүд', text: 'Гоо сайхны салбарт олон жил ажилласан, гэрчилгээтэй мэргэжилтнүүд үйлчилнэ.' },
+  { title: 'Тайван орчин', text: 'Хотын шуугианаас холдож, нам гүм, тохилог орчинд амарна.' },
+];
+
+// The page must still open when the database doesn't answer
+const loadProducts = () =>
+  listProducts().then((list) => list.filter((p) => p.available).sort((a, b) => b.featured - a.featured), (error) => {
+    console.error('Home products error:', error);
+    return [];
+  });
+
+// The treatments the staff marked; otherwise one from each category
+async function loadServices() {
   const services = await getCachedServices().catch(() => []);
-  return services.slice(0, 3).map((service) => (
-      <div key={service.id} className="bg-card border border-border rounded-2xl p-8 shadow-sm hover:shadow-md transition-all flex flex-col group">
-        <h4 className="text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors">{service.name}</h4>
-        <p className="text-sm text-muted-foreground mb-8 grow">⏱ {service.durationMinutes} минут</p>
-        <div className="flex flex-wrap justify-between items-center gap-3 border-t border-border pt-6 mt-auto">
-          <span className="font-bold text-primary text-lg">
-            {service.price ? `₮${service.price.toLocaleString()}` : 'Үнэ лавлах'}
-          </span>
-          <Link href={`/booking?serviceId=${service.id}`} 
-            className="text-sm bg-primary/10 text-primary px-6 py-2 rounded-full font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
-          >
-            Захиалах
+  const marked = services.filter((s) => s.featured);
+  const seen = new Set();
+  const picked = marked.length ? marked : services.filter((s) => s.price && !seen.has(s.category) && seen.add(s.category));
+  return picked.slice(0, MAX_SERVICES);
+}
+
+const loadNews = (products) =>
+  products.then(homeNews).catch((error) => {
+    console.error('Home news error:', error);
+    return [];
+  });
+
+function Section({ title, href, linkLabel, children }) {
+  return (
+    <section className="pt-14 md:pt-20">
+      <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 sm:px-8 md:mb-8">
+        <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">{title}</h2>
+        {href && (
+          <Link href={href} className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-primary hover:underline">
+            {linkLabel} <ArrowRight className="h-5 w-5" />
           </Link>
-        </div>
+        )}
       </div>
-  ));
+      {children}
+    </section>
+  );
+}
+
+const STILL = 'mx-auto max-w-7xl px-4 sm:px-8';
+
+async function Special({ news }) {
+  const [item] = await news;
+  return item ? <SpecialCard item={item} /> : null;
+}
+
+async function Products({ products: promise }) {
+  const products = (await promise).slice(0, MAX_PRODUCTS);
+  if (!products.length) return null;
+  const cards = products.map((p) => <ProductCard key={p.id} product={p} />);
+  return (
+    <Section title="Шилдэг бүтээгдэхүүн" href="/shop" linkLabel="Бүх бүтээгдэхүүн">
+      {products.length >= MOVES_FROM ? (
+        <Drift label="Шилдэг бүтээгдэхүүн" itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
+      ) : products.length === 1 ? (
+        <div className={STILL}><ProductSpotlight product={products[0]} /></div>
+      ) : (
+        <div className={`${STILL} grid grid-cols-2 gap-4 sm:gap-5 ${{ 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }[products.length] || ''}`}>{cards}</div>
+      )}
+    </Section>
+  );
+}
+
+// The first item is at the top of the page
+async function News({ news }) {
+  const items = (await news).slice(1);
+  if (!items.length) return null;
+  return (
+    <Section title="Мэдээ, урамшуулал">
+      <div className={`${STILL} grid gap-5 ${items.length > 1 ? 'lg:grid-cols-2' : ''}`}>{items.map((n) => <NewsRow key={n.id} item={n} />)}</div>
+    </Section>
+  );
+}
+
+async function Services() {
+  const services = await loadServices();
+  if (!services.length) return null;
+  const cards = services.map((s) => <ServiceCard key={s.id} service={s} />);
+  return (
+    <Section title="Онцлох үйлчилгээ" href="/services" linkLabel="Бүх үйлчилгээ">
+      {services.length >= MOVES_FROM ? (
+        <Drift label="Онцлох үйлчилгээ" itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
+      ) : (
+        <div className={`${STILL} grid gap-5 sm:grid-cols-2 ${{ 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }[services.length] || ''}`}>{cards}</div>
+      )}
+    </Section>
+  );
 }
 
 export default function HomePage() {
+  const products = loadProducts();
+  const news = loadNews(products);
+
   return (
-    <div className="flex flex-col w-full font-sans">
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      
-      {/* 1. HERO SECTION */}
-      <div className="relative w-full min-h-[85vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden">
-        
-        {/* --- DESKTOP Background Image (Hidden on phones) --- */}
-        <div 
-          className="hidden md:block absolute inset-0 z-0 bg-cover bg-center"
+
+      {/* Name and buttons on the left, the current promotion on the right */}
+      <section className="relative isolate overflow-hidden">
+        <div
+          className="absolute inset-0 -z-10 hidden bg-cover bg-center md:block"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?q=80&w=2070&auto=format&fit=crop')" }}
         />
-
-        {/* --- MOBILE Background Image (Hidden on tablets/laptops) --- */}
-        <div 
-          className="block md:hidden absolute inset-0 z-0 bg-cover bg-center"
+        <div
+          className="absolute inset-0 -z-10 bg-cover bg-center md:hidden"
           style={{ backgroundImage: "url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1000&auto=format&fit=crop')" }}
         />
-        
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-background z-0"></div>
-        
-        <div className="relative z-10 flex flex-col items-center mt-16 max-w-4xl">
-          <span className="text-white tracking-[0.3em] uppercase text-sm font-bold mb-4 drop-shadow-lg">
-            Тайван амгалангийн орон зай
-          </span>
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-white text-balance drop-shadow-xl">
-            Aroma Beauty Clinic & Spa
-          </h1>
-          <p className="text-xl text-white max-w-2xl mx-auto mb-10 font-normal drop-shadow-lg">
-            Улаанбаатар хотын төвд орчин үеийн гоо сайхны эмчилгээ, гүн амралтыг мэдрээрэй.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto px-4">
-            <Link href={'/booking'} 
-              className="bg-primary text-primary-foreground px-8 py-4 rounded-full text-lg font-bold hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 cursor-pointer"
-            >
-              Цаг захиалах
-            </Link>
-          </div>
-        </div>
-      </div>
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/65 via-black/35 to-black/45" />
 
-      {/* 2. INTRODUCTION SECTION */}
-      <div className="w-full bg-background py-24 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-sm font-bold tracking-[0.2em] text-primary uppercase mb-3">Бидний философи</h2>
-          <h3 className="text-3xl md:text-4xl font-semibold mb-8 text-foreground">Жинхэнэ гоо сайхан дотоод амгалангаас эхэлдэг.</h3>
-          
-          <div className="w-12 h-1 bg-primary/30 mx-auto mb-8 rounded-full"></div>
-          
-          <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto font-light">
-            Далайн эдгээх хүчнээс санаа авсан манай эмчилгээнүүд дээд зэрэглэлийн далайн гаралтай бүтээгдэхүүнээр бие, сэтгэлийг тань сэргээнэ. Хотын шуугианаас холдож, нарийн дизайнтай тайван орчинд амраарай.
-          </p>
-          
-        </div>
-      </div>
-
-      {/* 3. WHY CHOOSE US */}
-      <div className="w-full bg-secondary/30 py-24 px-4 border-y border-border">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Aroma Spa-г онцлох зүйл</h2>
-            <p className="text-muted-foreground font-light text-lg">Биднийг ялгаатай болгодог давуу талууд.</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="p-10 bg-card rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-border/50 group">
-              <div className="w-16 h-16 mx-auto bg-primary/10 text-primary rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                🌊
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">Далайн эдгээлт</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">Далайн эрдэс бодисоор баялаг Thalgo брэндийн бүтээгдэхүүн арьс, биеийг тань байгалийн жамаар сэргээнэ.</p>
-            </div>
-            <div className="p-10 bg-card rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-border/50 group">
-              <div className="w-16 h-16 mx-auto bg-primary/10 text-primary rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                ✨
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">Туршлагатай мэргэжилтнүүд</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">Гоо сайхны анагаах ухаанд олон жилийн туршлагатай, гэрчилгээжсэн мэргэжилтнүүд танд үйлчилнэ.</p>
-            </div>
-            <div className="p-10 bg-card rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-border/50 group">
-              <div className="w-16 h-16 mx-auto bg-primary/10 text-primary rounded-full flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                🌿
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">Тайван орчин</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">Эрчимтэй хотын гудамжаас холдож, нам гүм, үзэсгэлэнтэй дизайнтай амралтын орчинд орно уу.</p>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-8 md:py-16 lg:min-h-[38rem] lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+          <div>
+            <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight text-balance text-white sm:text-6xl xl:text-7xl">
+              Aroma Beauty Clinic & Spa
+            </h1>
+            <div className="mt-8 flex flex-wrap gap-2 sm:gap-3 md:mt-10">
+              <Link href="/booking" className="inline-flex h-13 items-center rounded-full bg-primary px-4 text-base sm:px-7 sm:text-lg font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Цаг захиалах
+              </Link>
+              <Link href="/shop" className="inline-flex h-13 items-center rounded-full bg-white px-4 text-base sm:px-7 sm:text-lg font-bold text-primary hover:bg-white/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+                Бүтээгдэхүүн
+              </Link>
             </div>
           </div>
+          <Suspense fallback={<div className="h-80 lg:h-[28rem]" />}>
+            <Special news={news} />
+          </Suspense>
         </div>
-      </div>
+      </section>
 
-      {/* 4. POPULAR SERVICES */}
-      <div className="w-full py-24 px-4 bg-background">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
-            <div>
-              <h2 className="text-sm font-bold tracking-[0.2em] text-primary uppercase mb-2">Тансаг мэдрэмж</h2>
-              <h3 className="text-3xl font-bold text-foreground">Онцлох үйлчилгээ</h3>
+      <Suspense fallback={<div className="h-[36rem]" />}>
+        <Products products={products} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <News news={news} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Services />
+      </Suspense>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 md:py-24">
+        <dl className="grid gap-8 border-t border-border pt-10 md:grid-cols-3 md:gap-12">
+          {REASONS.map((r) => (
+            <div key={r.title}>
+              <dt className="text-xl font-bold">{r.title}</dt>
+              <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{r.text}</dd>
             </div>
-            <Link href={'/services'} 
-              className="hidden md:flex items-center text-primary font-bold hover:opacity-70 transition-opacity"
-            >
-              Бүх үйлчилгээг үзэх <span className="ml-2">&rarr;</span>
-            </Link>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Suspense fallback={null}>
-              <FeaturedServices />
-            </Suspense>
-          </div>
-          
-          <Link href={'/services'} 
-            className="mt-10 w-full md:hidden text-primary font-bold text-center border-2 border-primary/20 py-4 rounded-xl hover:bg-primary/5 transition-colors"
-          >
-            Бүх үйлчилгээг үзэх
-          </Link>
-        </div>
-      </div>
-
-      {/* 5. FINAL Loyalty Member CALL TO ACTION */}
-      <div className="w-full py-24 px-4 bg-primary text-primary-foreground relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        
-        <div className="max-w-3xl mx-auto flex flex-col items-center text-center relative z-10">
-          <h2 className="text-4xl md:text-5xl font-extrabold mb-6 tracking-tight">Өөрийгөө амраах цаг боллоо</h2>
-          <p className="mb-10 text-primary-foreground/80 text-lg md:text-xl font-light max-w-2xl">
-            Мэргэжилтнүүдийнхээ цагийг урьдчилан захиалаарай. Клиникийн эмчилгээ, спа амралтын төгс нэгдлийг мэдрээрэй.
-          </p>
-          <Link href={'/booking'} 
-            className="bg-background text-primary px-12 py-5 rounded-full font-extrabold text-lg hover:scale-105 transition-transform shadow-2xl"
-          >
-            Цаг захиалах
-          </Link>
-        </div>
-      </div>
-
-    </div>
+          ))}
+        </dl>
+      </section>
+    </>
   );
 }

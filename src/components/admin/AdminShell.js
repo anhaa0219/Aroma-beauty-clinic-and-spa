@@ -3,13 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { House, LogOut, Package, ShoppingBag, Sparkles } from 'lucide-react';
+import { House, LogOut, Megaphone, Package, ShoppingBag, Sparkles } from 'lucide-react';
 
 const LINKS = [
   { path: '/admin', label: 'Нүүр', short: 'Нүүр', Icon: House },
   { path: '/admin/orders', label: 'Барааны захиалга', short: 'Захиалга', Icon: Package },
   { path: '/admin/products', label: 'Бараа', short: 'Бараа', Icon: ShoppingBag },
   { path: '/admin/services', label: 'Үйлчилгээ', short: 'Үйлчилгээ', Icon: Sparkles },
+  { path: '/admin/news', label: 'Мэдээ', short: 'Мэдээ', Icon: Megaphone },
 ];
 
 /** The frame around every admin page: a side menu on computers, a bottom bar on phones. */
@@ -60,13 +61,13 @@ export default function AdminShell({ children }) {
           <LogOut className="h-5 w-5" />
         </button>
       </header>
-      <nav aria-label="Админ цэс" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Админ цэс" className="fixed inset-x-0 bottom-0 z-40 flex justify-between border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
         {LINKS.map(({ path, short, Icon }) => (
           <Link
             key={path}
             href={path}
             aria-current={pathname === path ? 'page' : undefined}
-            className={`flex h-16 flex-col items-center justify-center gap-1 text-[13px] ${
+            className={`flex h-16 min-w-12 flex-auto flex-col items-center justify-center gap-1 text-[13px] ${
               pathname === path ? 'font-bold text-primary' : 'font-medium text-muted-foreground'
             }`}
           >

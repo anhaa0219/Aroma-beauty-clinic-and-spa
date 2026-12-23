@@ -32,8 +32,9 @@ export async function listServices() {
     price: s.price,
     durationMinutes: s.durationMinutes,
     description: s.description || '',
+    featured: !!s.featured,
   }));
 }
 
 // For showing pages quickly; the admin API refreshes it on every change
-export const getCachedServices = unstable_cache(listServices, ['services'], { tags: [SERVICES_TAG], revalidate: 300 });
+export const getCachedServices = unstable_cache(listServices, ['services', 'v2'], { tags: [SERVICES_TAG], revalidate: 300 });

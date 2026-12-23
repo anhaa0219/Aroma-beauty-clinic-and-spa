@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { salonInfo } from '@/lib/data';
 
 const className =
-  'bg-primary text-primary-foreground px-5 py-2.5 rounded-md text-sm font-medium hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap';
+  'inline-flex h-11 items-center rounded-full bg-primary px-5 text-base font-bold whitespace-nowrap text-primary-foreground hover:bg-primary/90';
 
 // Treatments without a fixed price can't be paid online → call the salon
 export default function BookButton({ service }) {

@@ -34,6 +34,7 @@ function readFields(body) {
     if (code && !/^\d{7}$/.test(code)) return { error: 'Татварын ангиллын код 7 оронтой тоо байна' };
     set.taxCode = code;
   }
+  if ('featured' in body) set.featured = body.featured === true;
   if ('image' in body) {
     if (typeof body.image !== 'string' || !/^\/api\/shop\/images\/[a-f\d]{24}$/.test(body.image)) return { error: 'Зургаа оруулна уу' };
     set.image = body.image;

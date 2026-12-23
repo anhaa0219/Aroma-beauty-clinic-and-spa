@@ -10,6 +10,7 @@ const ServiceSchema = new mongoose.Schema(
     durationMinutes: { type: Number, required: true },
     description: { type: String, trim: true },
     order: { type: Number, default: 0 },
+    featured: { type: Boolean, default: false }, // shown on the home page
     archived: { type: Boolean, default: false },
   },
   { timestamps: true }

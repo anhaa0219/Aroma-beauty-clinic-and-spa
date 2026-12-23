@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import FormDialog, { Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
+import FormDialog, { CheckField, Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
 import { EmptyNote, ErrorNote, PageHeader, listCard, primaryButton } from '@/components/admin/ui';
 import { adminFetch } from '@/lib/adminFetch';
 import { formatMoney } from '@/lib/formatters';
@@ -17,6 +17,7 @@ function ServiceForm({ service, onClose, onSaved }) {
     description: service?.description || '',
   });
   const [askPrice, setAskPrice] = useState(!!service && !service.price);
+  const [featured, setFeatured] = useState(!!service?.featured);
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
 
   const save = async () => {
@@ -26,6 +27,7 @@ function ServiceForm({ service, onClose, onSaved }) {
       id: service?.id,
       price: askPrice ? 0 : Number(form.price),
       durationMinutes: Number(form.durationMinutes),
+      featured,
     });
     if (!res.success) return res.error;
     onSaved();
@@ -64,6 +66,7 @@ function ServiceForm({ service, onClose, onSaved }) {
       <Field label="Тайлбар">
         <textarea rows={4} value={form.description} onChange={(e) => set('description')(e.target.value)} className={adminInput} />
       </Field>
+      <CheckField checked={featured} onChange={setFeatured}>Нүүр хуудсанд онцлох</CheckField>
       {service && <p className="text-sm text-muted-foreground">Өмнө нь хийгдсэн захиалгууд хуучин нэр, үнээрээ үлдэнэ.</p>}
     </FormDialog>
   );
