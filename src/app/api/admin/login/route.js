@@ -26,9 +26,9 @@ export async function POST(req) {
       return NextResponse.json({ success: true });
     }
 
-    return NextResponse.json({ success: false, error: 'Incorrect username or password 🌸' }, { status: 401 });
+    return NextResponse.json({ success: false, error: 'Нэр эсвэл нууц үг буруу байна' }, { status: 401 });
   } catch (error) {
     console.error('Login API Error:', error);
-    return NextResponse.json({ success: false, error: 'Something went wrong' }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Алдаа гарлаа. Дахин оролдоно уу.' }, { status: 500 });
   }
 }

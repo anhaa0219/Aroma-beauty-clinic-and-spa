@@ -1,18 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Camera, Plus, Truck } from 'lucide-react';
-import AdminNav from '@/components/admin/AdminNav';
+import { Camera } from 'lucide-react';
 import FormDialog, { Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
-import ProductPhoto from '@/components/shop/ProductPhoto';
 import { adminFetch } from '@/lib/adminFetch';
-import { formatMoney } from '@/lib/formatters';
 import { shrinkPhoto } from '@/lib/shrinkPhoto';
 
 const TEXTS = ['name', 'brand', 'tagline', 'description', 'size', 'usage', 'notice', 'taxCode'];
 
-function ProductForm({ product, onClose, onSaved }) {
+export function ProductForm({ product, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
     ...Object.fromEntries(TEXTS.map((k) => [k, product?.[k] || ''])),
     price: product ? String(product.price) : '',
@@ -118,7 +115,7 @@ function ProductForm({ product, onClose, onSaved }) {
   );
 }
 
-function DeliveryForm({ settings, onClose, onSaved }) {
+export function DeliveryForm({ settings, onClose, onSaved }) {
   const [enabled, setEnabled] = useState(settings.deliveryEnabled);
   const [fee, setFee] = useState(String(settings.deliveryFee));
   const save = async () => {
@@ -138,83 +135,5 @@ function DeliveryForm({ settings, onClose, onSaved }) {
         </Field>
       )}
     </FormDialog>
-  );
-}
-
-export default function AdminProductsPage() {
-  const [data, setData] = useState(null); // { products, settings }
-  const [error, setError] = useState('');
-  const [open, setOpen] = useState(null); // { form: 'product', product? } | { form: 'delivery' }
-
-  const load = useCallback(async () => {
-    try {
-      const res = await adminFetch('/api/admin/products');
-      if (!res.success) throw new Error(res.error);
-      setData({ products: res.data, settings: res.settings });
-      setError('');
-    } catch (e) {
-      setError(e.message || 'Бараа ачаалж чадсангүй');
-    }
-  }, []);
-
-  useEffect(() => {
-    const id = setTimeout(load, 0);
-    return () => clearTimeout(id);
-  }, [load]);
-
-  const close = () => setOpen(null);
-  const saved = () => {
-    setOpen(null);
-    load();
-  };
-
-  return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <AdminNav />
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">Бараа</h1>
-        <div className="flex flex-wrap gap-2">
-          {data && (
-            <button onClick={() => setOpen({ form: 'delivery' })} className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-bold hover:border-primary cursor-pointer">
-              <Truck className="h-4 w-4 text-primary" />
-              Хүргэлт: {data.settings.deliveryEnabled ? (data.settings.deliveryFee ? formatMoney(data.settings.deliveryFee) : 'үнэгүй') : 'хаалттай'}
-            </button>
-          )}
-          <button onClick={() => setOpen({ form: 'product' })} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground cursor-pointer">
-            <Plus className="h-5 w-5" /> Бараа нэмэх
-          </button>
-        </div>
-      </div>
-
-      {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p>}
-
-      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card empty:hidden">
-        {data?.products.map((p) => (
-          <li key={p._id}>
-            <button onClick={() => setOpen({ form: 'product', product: p })} className="flex w-full items-center gap-4 p-3 text-left hover:bg-muted sm:p-4 cursor-pointer">
-              <ProductPhoto product={{ ...p, brand: '', oldPrice: 0, available: 1 }} sizes="80px" className="h-16 w-16 shrink-0 rounded-xl sm:h-20 sm:w-20" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold leading-snug">{p.name}</span>
-                <span className="mt-1 block text-sm tabular-nums text-muted-foreground">
-                  {formatMoney(p.price)}
-                  {p.held > 0 && ` · ${p.held} ширхэгийг яг одоо төлж байна`}
-                </span>
-              </span>
-              <span className={`shrink-0 text-right text-sm font-bold tabular-nums ${p.stock <= 0 ? 'text-rose-700' : p.stock <= 3 ? 'text-amber-700' : ''}`}>
-                {p.stock <= 0 ? 'Дууссан' : `${p.stock} ширхэг`}
-                {p.stock < 0 && <span className="block text-xs">{-p.stock} илүү зарагдсан</span>}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!data && !error && <div className="mt-6 h-40 animate-pulse rounded-2xl bg-muted" />}
-      {data && !data.products.length && (
-        <p className="mt-6 rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">Бараа алга. «Бараа нэмэх» дарж эхний бараагаа оруулаарай.</p>
-      )}
-
-      {open?.form === 'product' && <ProductForm product={open.product} onClose={close} onSaved={saved} />}
-      {open?.form === 'delivery' && <DeliveryForm settings={data.settings} onClose={close} onSaved={saved} />}
-    </main>
   );
 }

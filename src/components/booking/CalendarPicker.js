@@ -45,7 +45,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
           type="button"
           onClick={() => setView((v) => v - 1)}
           disabled={!canGoPrev}
-          aria-label="Previous month"
+          aria-label="Өмнөх сар"
           className="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -58,7 +58,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
           type="button"
           onClick={() => setView((v) => v + 1)}
           disabled={!canGoNext}
-          aria-label="Next month"
+          aria-label="Дараагийн сар"
           className="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronRight className="w-5 h-5" />

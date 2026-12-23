@@ -58,13 +58,13 @@ export default function DayTimetable({ bookings, nowMinutes, isPastDay, onSelect
 
   return (
     <div className="overflow-x-auto -mx-2 px-2">
-      <div className="min-w-[720px]">
+      <div className="min-w-[760px]">
         {/* Hour ruler */}
         <div className="relative h-6 ml-8 mb-1">
           {HOURS.map((m) => (
             <span
               key={m}
-              className="absolute -translate-x-1/2 text-[10px] font-semibold text-muted-foreground tabular-nums"
+              className="absolute -translate-x-1/2 text-[13px] font-medium text-muted-foreground tabular-nums"
               style={{ left: pct(m) }}
             >
               {String(m / 60).padStart(2, '0')}:00
@@ -88,8 +88,8 @@ export default function DayTimetable({ bookings, nowMinutes, isPastDay, onSelect
           <div className="space-y-1.5">
             {lanes.map((lane, i) => (
               <div key={i} className="flex items-center">
-                <span className="w-8 shrink-0 text-[10px] font-bold text-muted-foreground">{i + 1}</span>
-                <div className={`relative flex-1 h-11 rounded-lg ${i < WORKER_COUNT ? 'bg-muted/40' : 'bg-rose-50'}`}>
+                <span className="w-8 shrink-0 text-[13px] font-medium text-muted-foreground">{i + 1}</span>
+                <div className={`relative flex-1 h-14 rounded-lg ${i < WORKER_COUNT ? 'bg-muted/40' : 'bg-rose-50'}`}>
                   {lane.map((u) => {
                     const overdue =
                       ACTIVE_STATUSES.includes(u.booking.status) &&
@@ -100,14 +100,14 @@ export default function DayTimetable({ bookings, nowMinutes, isPastDay, onSelect
                         type="button"
                         onClick={() => onSelect(u.booking)}
                         title={`${u.booking.customerName} · ${u.serviceName} · ${u.booking.time}`}
-                        className={`absolute top-1 bottom-1 rounded-md border px-2 text-left overflow-hidden hover:brightness-95 hover:z-20 hover:shadow-lg transition-all ${barClass(u.booking, overdue)}`}
+                        className={`absolute top-1 bottom-1 rounded-md border px-2 text-left overflow-hidden cursor-pointer hover:z-20 hover:shadow-md ${barClass(u.booking, overdue)}`}
                         style={{ left: pct(u.start), width: `calc(${pct(u.end)} - ${pct(u.start)})` }}
                       >
-                        <span className="block text-[11px] font-bold truncate leading-tight mt-0.5">
+                        <span className="block text-sm font-bold truncate leading-tight">
                           {u.booking.customerName}
                           {u.total > 1 && <span className="opacity-70 font-medium"> {u.n}/{u.total}</span>}
                         </span>
-                        <span className="block text-[10px] opacity-80 truncate leading-tight">{u.serviceName}</span>
+                        <span className="block text-[13px] opacity-90 truncate leading-tight">{u.serviceName}</span>
                       </button>
                     );
                   })}

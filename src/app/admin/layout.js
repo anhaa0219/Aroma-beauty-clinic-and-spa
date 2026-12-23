@@ -1,7 +1,3 @@
 export default function AdminLayout({ children }) {
-  return (
-    <section className="min-h-screen bg-muted/20">
-      {children}
-    </section>
-  );
+  return <div className="min-h-screen bg-muted/50">{children}</div>;
 }

@@ -17,7 +17,7 @@ export default function CapacityChart({ bookings, isToday, nowMinutes, onPickTim
 
   return (
     <div className="overflow-x-auto -mx-2 px-2 pb-1">
-      <div className="flex gap-1 min-w-[640px]">
+      <div className="flex gap-1 min-w-[760px]">
         {timeline.map(({ time, busy }) => {
           const start = toMinutes(time);
           const isPast = start + SLOT_MINUTES <= nowMinutes;
@@ -36,8 +36,8 @@ export default function CapacityChart({ bookings, isToday, nowMinutes, onPickTim
                 isNow ? 'bg-primary/10 ring-1 ring-primary/40' : canBook ? 'hover:bg-muted' : ''
               } ${isPast ? 'opacity-40' : ''} ${canBook ? 'cursor-pointer' : 'cursor-default'}`}
             >
-              <span className={`text-[10px] font-bold ${free === 0 ? 'text-rose-500' : 'text-muted-foreground'}`}>
-                {free === 0 ? 'Дүүрсэн' : `${free} сул`}
+              <span className={`text-sm font-bold tabular-nums ${free === 0 ? 'text-rose-700' : ''}`}>
+                {free}
               </span>
               <div className="flex flex-col-reverse gap-0.5 w-full max-w-[22px]">
                 {Array.from({ length: WORKER_COUNT }, (_, i) => (
@@ -50,11 +50,11 @@ export default function CapacityChart({ bookings, isToday, nowMinutes, onPickTim
                 ))}
               </div>
               <span
-                className={`text-[10px] tabular-nums ${
-                  isNow ? 'font-bold text-primary' : time.endsWith(':00') ? 'text-foreground' : 'text-muted-foreground/60'
+                className={`text-[13px] tabular-nums ${
+                  isNow ? 'font-bold text-primary' : time.endsWith(':00') ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
-                {time.endsWith(':00') || isNow ? time : '·'}
+                {time.endsWith(':00') ? time : '·'}
               </span>
             </button>
           );

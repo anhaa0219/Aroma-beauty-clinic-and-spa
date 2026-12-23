@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import AdminNav from '@/components/admin/AdminNav';
 import FormDialog, { Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
+import { EmptyNote, ErrorNote, PageHeader, listCard, primaryButton } from '@/components/admin/ui';
 import { adminFetch } from '@/lib/adminFetch';
 import { formatMoney } from '@/lib/formatters';
 import { SERVICE_CATEGORIES } from '@/lib/serviceCategories';
@@ -98,31 +98,28 @@ export default function AdminServicesPage() {
   })).filter((c) => c.services.length);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <AdminNav />
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">Үйлчилгээ</h1>
-        <button onClick={() => setOpen({})} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-bold text-primary-foreground cursor-pointer">
+    <>
+      <PageHeader title="Үйлчилгээ">
+        <button onClick={() => setOpen({})} className={primaryButton}>
           <Plus className="h-5 w-5" /> Үйлчилгээ нэмэх
         </button>
+      </PageHeader>
+      <div className="relative mt-6">
+        <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <input type="search" aria-label="Үйлчилгээ хайх" placeholder="Нэрээр хайх" value={query} onChange={(e) => setQuery(e.target.value)} className={`${adminInput} pl-12`} />
       </div>
-      <div className="relative mt-5">
-        <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input type="search" aria-label="Үйлчилгээ хайх" placeholder="Нэрээр хайх" value={query} onChange={(e) => setQuery(e.target.value)} className={`${adminInput} pl-11`} />
-      </div>
-
-      {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p>}
+      <ErrorNote>{error}</ErrorNote>
       {!services && !error && <div className="mt-6 h-64 animate-pulse rounded-2xl bg-muted" />}
-      {services && !groups.length && <p className="mt-6 rounded-2xl border border-border bg-card p-10 text-center text-muted-foreground">Үйлчилгээ олдсонгүй</p>}
+      {services && !groups.length && <div className="mt-6"><EmptyNote>Үйлчилгээ олдсонгүй</EmptyNote></div>}
 
       {groups.map((g) => (
         <section key={g.key} className="mt-8">
-          <h2 className="mb-3 font-bold">{g.label} <span className="font-normal text-muted-foreground tabular-nums">{g.services.length}</span></h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          <h2 className="mb-3 text-lg font-bold">{g.label} <span className="font-normal text-muted-foreground tabular-nums">{g.services.length}</span></h2>
+          <ul className={listCard}>
             {g.services.map((s) => (
               <li key={s.id}>
                 <button onClick={() => setOpen({ service: s })} className="flex min-h-14 w-full items-center gap-4 px-4 py-3 text-left hover:bg-muted cursor-pointer">
-                  <span className="min-w-0 flex-1 font-semibold leading-snug">{s.name}</span>
+                  <span className="min-w-0 flex-1 text-base font-semibold leading-snug">{s.name}</span>
                   <span className="shrink-0 text-right text-sm tabular-nums">
                     <span className="block font-bold">{s.price ? formatMoney(s.price) : 'Үнэ лавлах'}</span>
                     <span className="text-muted-foreground">{s.durationMinutes} мин</span>
@@ -144,6 +141,6 @@ export default function AdminServicesPage() {
           }}
         />
       )}
-    </main>
+    </>
   );
 }

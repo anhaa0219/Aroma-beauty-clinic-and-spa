@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Crown, Footprints, Link2, Phone, Search, UserCheck, X, Zap } from 'lucide-react';
+import { Crown, Search, UserCheck, X } from 'lucide-react';
 import CalendarPicker from '@/components/booking/CalendarPicker';
 import TimeSlotPicker from '@/components/booking/TimeSlotPicker';
 import { BOOKING_WINDOW_DAYS, WORKER_COUNT, describeItems, serializeItems } from '@/lib/schedule';
+import { Field, adminInput } from '@/components/admin/FormDialog';
+import { Segmented, primaryButton } from '@/components/admin/ui';
 import { formatDateMn, formatMoney } from '@/lib/formatters';
 import { normalizeEmail, normalizePhone } from '@/lib/loyalty';
 import { isClinicCategory } from '@/lib/serviceCategories';
@@ -17,21 +19,15 @@ const CATEGORIES = [
   { key: 'Clinic', label: 'Клиник' },
 ];
 const SOURCES = [
-  { key: 'phone', label: 'Утсаар', hint: 'Phone call', Icon: Phone },
-  { key: 'walk-in', label: 'Биечлэн', hint: 'Walk-in', Icon: Footprints },
+  { key: 'phone', label: 'Утсаар' },
+  { key: 'walk-in', label: 'Биечлэн ирсэн' },
 ];
 
-const inputClass =
-  'w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all';
-
-function Section({ step, title, children, aside }) {
+function Section({ title, children, aside }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-bold text-foreground">
-          <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center">
-            {step}
-          </span>
+        <h3 className="text-lg font-bold">
           {title}
         </h3>
         {aside}
@@ -133,7 +129,7 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
         setSlots(data.success ? data.slots : null);
         if (!data.success) setError(data.error);
       } catch (err) {
-        if (err.name !== 'AbortError') setError('Network error. Please try again.');
+        if (err.name !== 'AbortError') setError('Сүлжээний алдаа. Дахин оролдоно уу.');
       } finally {
         if (!controller.signal.aborted) setLoadingSlots(false);
       }
@@ -196,12 +192,12 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
       if (data.success) {
         onCreated(data.data);
       } else {
-        setError(data.error || 'Could not create the booking.');
+        setError(data.error || 'Захиалга үүсгэж чадсангүй');
         // Someone else may have taken the slot: refresh the grid
         if (res.status === 409) setRefreshKey((k) => k + 1);
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError('Сүлжээний алдаа. Дахин оролдоно уу.');
     } finally {
       setSubmitting(false);
     }
@@ -209,23 +205,22 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Шинэ захиалга">
-      <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <div className="absolute inset-0 bg-foreground/50" onClick={onClose} />
 
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-3xl h-full bg-background shadow-2xl flex flex-col animate-in slide-in-from-right duration-300"
+        className="relative w-full max-w-2xl h-full bg-background shadow-2xl flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card">
           <div>
-            <h2 className="text-xl font-extrabold text-primary">Шинэ захиалга</h2>
-            <p className="text-xs text-muted-foreground">New booking · phone call or walk-in</p>
+            <h2 className="text-xl font-extrabold">Шинэ захиалга</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="p-2 rounded-full hover:bg-muted text-muted-foreground transition-colors"
+            aria-label="Хаах"
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -233,60 +228,17 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
 
         <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
           {/* 1. Client */}
-          <Section step={1} title="Үйлчлүүлэгч">
-            <div className="grid grid-cols-2 gap-2">
-              {SOURCES.map(({ key, label, hint, Icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSource(key)}
-                  className={`flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${
-                    source === key
-                      ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                      : 'border-border hover:border-primary/40'
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                      source === key ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <span>
-                    <span className="block font-bold text-sm">{label}</span>
-                    <span className="block text-xs text-muted-foreground">{hint}</span>
-                  </span>
-                </button>
-              ))}
+          <Section title="Үйлчлүүлэгч">
+            <Segmented label="Хэрхэн захиалсан" options={SOURCES} value={source} onChange={setSource} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Нэр">
+                <input className={adminInput} autoComplete="off" value={customerName} onChange={(e) => setCustomerName(e.target.value)} autoFocus />
+              </Field>
+              <Field label={phoneRequired ? 'Утас' : 'Утас (заавал биш)'}>
+                <input className={adminInput} type="tel" autoComplete="off" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                {phoneInvalid && <span className="mt-1.5 block text-sm text-rose-700">8 оронтой дугаар бичнэ үү</span>}
+              </Field>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input
-                className={inputClass}
-                placeholder="Нэр (Name) *"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                autoFocus
-              />
-              <input
-                className={inputClass}
-                type="tel"
-                placeholder={phoneRequired ? 'Утас (Phone) *' : 'Утас (заавал биш)'}
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-              />
-            </div>
-            {phoneInvalid && (
-              <p className="text-xs text-rose-600 -mt-1">8 оронтой Монгол дугаар оруулна уу (жишээ нь 9911 2233)</p>
-            )}
-            <input
-              className={inputClass}
-              type="email"
-              placeholder="Имэйл (заавал биш) — бүртгэлтэй үйлчлүүлэгчид холбоно"
-              value={customerEmail}
-              onChange={(e) => setCustomerEmail(e.target.value)}
-            />
-            {emailInvalid && <p className="text-xs text-rose-600 -mt-1">Имэйл хаяг буруу байна</p>}
             {match && (
               <label className="flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 cursor-pointer">
                 <input
@@ -303,9 +255,7 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                     {match.name || '—'} · {match.email}
                     {match.phone && ` · ${match.phone}`}
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-emerald-700 mt-0.5">
-                    <Link2 className="w-3 h-3" /> Энэ бүртгэлд холбох (түүх, Loyalty-д тооцогдоно)
-                  </span>
+                  <span className="block text-sm text-emerald-800">Энэ бүртгэлд холбоно</span>
                 </span>
               </label>
             )}
@@ -314,18 +264,23 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                 <Crown className="w-3.5 h-3.5" /> Loyalty Member · {knownMember.daysLeft} хоног үлдсэн
               </p>
             )}
-            <input
-              className={inputClass}
-              placeholder="Тэмдэглэл (Note) — жишээ нь: харшилтай, байнгын үйлчлүүлэгч..."
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
+            <details className="rounded-2xl border border-border">
+              <summary className="cursor-pointer px-4 py-3 text-base font-bold">Имэйл, тэмдэглэл <span className="font-normal text-muted-foreground">(заавал биш)</span></summary>
+              <div className="space-y-4 px-4 pb-4">
+                <Field label="Имэйл">
+                  <input className={adminInput} type="email" autoComplete="off" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} />
+                  {emailInvalid && <span className="mt-1.5 block text-sm text-rose-700">Имэйл хаягаа шалгана уу</span>}
+                </Field>
+                <Field label="Тэмдэглэл">
+                  <input className={adminInput} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} />
+                </Field>
+              </div>
+            </details>
           </Section>
 
           {/* 2. Treatments */}
           <Section
-            step={2}
-            title="Эмчилгээ"
+            title="Үйлчилгээ"
             aside={
               <span
                 className={`text-xs font-bold px-2.5 py-1 rounded-full ${
@@ -348,8 +303,8 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                     <button
                       type="button"
                       onClick={() => changeQuantity(l.serviceId, -l.quantity)}
-                      aria-label={`Remove ${l.serviceName}`}
-                      className="w-5 h-5 rounded-full bg-primary-foreground/20 hover:bg-primary-foreground/30 flex items-center justify-center"
+                      aria-label={`${l.serviceName} хасах`}
+                      className="w-7 h-7 cursor-pointer rounded-full bg-primary-foreground/20 hover:bg-primary-foreground/30 flex items-center justify-center"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -361,8 +316,8 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
-                className={`${inputClass} pl-10`}
-                placeholder="Эмчилгээ хайх..."
+                className={`${adminInput} pl-10`}
+                placeholder="Үйлчилгээ хайх" aria-label="Үйлчилгээ хайх"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -373,9 +328,9 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                   key={c.key}
                   type="button"
                   onClick={() => setCategory(c.key)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-colors ${
+                  className={`h-10 px-4 cursor-pointer rounded-full text-sm font-semibold whitespace-nowrap border ${
                     category === c.key
-                      ? 'bg-foreground text-background border-foreground'
+                      ? 'bg-primary text-primary-foreground border-primary'
                       : 'border-border text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -384,7 +339,7 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
               ))}
             </div>
 
-            <div className="border border-border rounded-xl divide-y divide-border max-h-72 overflow-y-auto bg-card">
+            <div className="border border-border rounded-xl divide-y divide-border max-h-80 overflow-y-auto bg-card">
               {visibleServices.length === 0 && (
                 <p className="p-4 text-sm text-muted-foreground text-center">Олдсонгүй</p>
               )}
@@ -396,7 +351,7 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                     className={`flex items-center gap-3 px-4 py-2.5 ${qty > 0 ? 'bg-primary/5' : ''}`}
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold truncate">{s.name}</p>
+                      <p className="text-base font-semibold leading-snug">{s.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {s.durationMinutes} мин · {s.price ? formatMoney(s.price) : 'Үнэ лавлах'}
                       </p>
@@ -407,8 +362,8 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                           <button
                             type="button"
                             onClick={() => changeQuantity(s.id, -1)}
-                            aria-label="Remove one"
-                            className="w-7 h-7 rounded-full border border-primary text-primary font-bold hover:bg-primary/10"
+                            aria-label={`${s.name} хасах`}
+                            className="w-10 h-10 cursor-pointer rounded-full border border-primary text-primary font-bold hover:bg-primary/10"
                           >
                             −
                           </button>
@@ -419,8 +374,8 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
                         type="button"
                         onClick={() => changeQuantity(s.id, 1)}
                         disabled={people >= WORKER_COUNT}
-                        aria-label="Add one"
-                        className="w-7 h-7 rounded-full bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
+                        aria-label={`${s.name} нэмэх`}
+                        className="w-10 h-10 cursor-pointer rounded-full bg-primary text-primary-foreground font-bold hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         +
                       </button>
@@ -433,21 +388,19 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
 
           {/* 3. Date & time */}
           <Section
-            step={3}
             title="Өдөр, цаг"
             aside={
               <button
                 type="button"
                 onClick={pickNearest}
                 disabled={!slots?.some((s) => s.available) || loadingSlots}
-                className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="h-10 cursor-pointer rounded-full px-4 text-base font-bold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Zap className="w-3.5 h-3.5" />
-                Хамгийн ойр сул цаг
+                Хамгийн ойрын цаг
               </button>
             }
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-card border border-border rounded-xl p-4">
                 <CalendarPicker
                   value={date}
@@ -462,9 +415,7 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
               <div className="bg-card border border-border rounded-xl p-4">
                 {people === 0 ? (
                   <p className="text-sm text-muted-foreground py-10 text-center">
-                    Эхлээд эмчилгээгээ сонгоно уу
-                    <br />
-                    <span className="text-xs">Pick treatments to see free times</span>
+                    Үйлчилгээ сонгосны дараа сул цаг гарна
                   </p>
                 ) : (
                   <TimeSlotPicker
@@ -499,9 +450,9 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
             <button
               type="submit"
               disabled={!canSubmit}
-              className="px-6 py-3 rounded-xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:cursor-not-allowed transition-all"
+              className={primaryButton}
             >
-              {submitting ? 'Хадгалж байна...' : 'Захиалга үүсгэх'}
+              {submitting ? 'Хадгалж байна...' : 'Захиалга нэмэх'}
             </button>
           </div>
         </div>
