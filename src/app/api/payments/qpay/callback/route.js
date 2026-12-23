@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { settlePayment } from '@/lib/paymentService';
 
+export const maxDuration = 60; // the receipt may be tried again after the answer
+
 // QPay calls this URL when the invoice is paid. Its body is NOT trusted:
 // the signed token proves the URL is ours, and the payment itself is re-checked with QPay.
 async function handle(req) {

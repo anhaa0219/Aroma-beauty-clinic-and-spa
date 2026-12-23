@@ -45,7 +45,7 @@ export const BookingEbarimtSchema = new mongoose.Schema(
   {
     type: { type: String, enum: ['CITIZEN', 'COMPANY'], default: 'CITIZEN' },
     register: { type: String }, // Company register number (COMPANY only)
-    companyName: { type: String }, // From the tax authority's registry, not typed by the customer
+    companyName: { type: String }, // Only on older orders
     status: { type: String, enum: ['pending', 'issuing', 'issued', 'failed'], default: 'pending' },
     receiptId: { type: String },
     qrData: { type: String },
@@ -53,6 +53,7 @@ export const BookingEbarimtSchema = new mongoose.Schema(
     issuedAt: { type: Date },
     triedAt: { type: Date }, // Last attempt to issue it, and how many there were (failed ones are retried)
     attempts: { type: Number },
+    nextTryAt: { type: Date },
     error: { type: String },
   },
   { _id: false }

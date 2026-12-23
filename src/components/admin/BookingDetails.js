@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Phone } from 'lucide-react';
 import { Dialog } from '@/components/admin/FormDialog';
 import { primaryButton, quietButton } from '@/components/admin/ui';
+import { pendingReceiptText } from '@/lib/ebarimt';
 import { ACTIVE_STATUSES } from '@/lib/schedule';
 import { formatDateMn, formatMoney } from '@/lib/formatters';
 import { formatPhone } from '@/lib/loyalty';
@@ -12,8 +13,8 @@ const SOURCES = { phone: 'Утсаар', 'walk-in': 'Биечлэн ирсэн' 
 const STATUS = { AwaitingPayment: 'Төлбөр төлж байна', Completed: 'Дууссан', Cancelled: 'Цуцалсан' };
 
 function receiptText(e) {
-  const who = e.type === 'COMPANY' ? [e.companyName || 'Байгууллага', e.register].join(', ') : 'Хувь хүн';
-  return `${who} (${e.status === 'issued' ? 'гарсан' : 'хараахан гараагүй'})`;
+  const who = e.type === 'COMPANY' ? ['Байгууллага', e.register].join(', ') : 'Хувь хүн';
+  return `${who} (${e.status === 'issued' ? 'гарсан' : pendingReceiptText(e)})`;
 }
 
 /** Everything about one booking, with its actions. onStatus(status) returns true when it was saved. */

@@ -1,5 +1,5 @@
-// Emails sent once an online booking is paid: a confirmation for the customer (if they left an
-// email) and a notice for the salon. Configure in .env (and in Vercel):
+// Emails about paid online orders: a notice for the salon at once, and a confirmation for the customer
+// (if they left an email) that carries the tax receipt. Configure in .env (and in Vercel):
 //   SALON_NOTIFY_EMAIL = address that should hear about new bookings (several: separate with commas)
 import QRCode from 'qrcode';
 import { salonInfo } from '@/lib/data';
@@ -34,7 +34,7 @@ async function receiptPart(order) {
   if (e.status !== 'issued' || !e.qrData) {
     const text = order.payment.simulated
       ? 'Туршилтын төлбөр тул и-баримт үүсгээгүй.'
-      : 'И-баримт бэлтгэгдэж байна. Гармагц энэ хаягаар илгээнэ.';
+      : 'И-баримттай холбоотой асуудлаар салонтой холбогдоно уу.';
     return { text, html: `<p style="margin:20px 0 0;padding-top:16px;border-top:1px solid #dbe7e9;font-size:13px;color:#5b7479">${text}</p>` };
   }
   const png = await QRCode.toBuffer(e.qrData, { width: 440, margin: 2 });
@@ -71,83 +71,82 @@ async function settle(jobs) {
   }
 }
 
-// Never throws: a failed email must not affect a paid booking
-export async function sendBookingPaidEmails(booking) {
-  const when = `${formatDateMn(booking.date)}, ${booking.time} – ${booking.endTime}`;
-  const common = [
-    ['Үйлчилгээ', booking.serviceName],
-    ['Цаг', when],
-    ['Хүний тоо', booking.people],
-    ['Төлсөн', formatMoney(booking.payment.paidAmount)],
-    ['Захиалгын дугаар', booking.orderId],
-  ];
-  const jobs = [];
+// None of these throw: a failed email must not affect a paid order
 
-  if (booking.customerEmail) {
-    const receipt = await safeReceiptPart(booking);
-    const title = 'Таны захиалга баталгаажлаа';
-    jobs.push(
-      sendEmail({
-        to: booking.customerEmail,
-        subject: `${title}: ${when}`,
-        ...render(title, `Сайн байна уу, ${booking.customerName}. Таныг хүлээж байна.`, [
-          ...common,
-          ['Хаяг', salonInfo.details.location],
-          ['Утас', salonInfo.details.bookingPhone],
-        ], receipt),
-      })
-    );
-  }
+const bookingWhen = (b) => `${formatDateMn(b.date)}, ${b.time} – ${b.endTime}`;
+const bookingRows = (b) => [
+  ['Үйлчилгээ', b.serviceName],
+  ['Цаг', bookingWhen(b)],
+  ['Хүний тоо', b.people],
+  ['Төлсөн', formatMoney(b.payment.paidAmount)],
+  ['Захиалгын дугаар', b.orderId],
+];
+const CONFIRMED = 'Таны захиалга баталгаажлаа';
 
-  for (const to of salonEmails()) {
-    jobs.push(
+export async function sendBookingCustomerEmail(booking) {
+  if (!booking.customerEmail) return;
+  const receipt = await safeReceiptPart(booking);
+  await settle([
+    sendEmail({
+      to: booking.customerEmail,
+      subject: `${CONFIRMED}: ${bookingWhen(booking)}`,
+      ...render(CONFIRMED, `Сайн байна уу, ${booking.customerName}. Таныг хүлээж байна.`, [
+        ...bookingRows(booking),
+        ['Хаяг', salonInfo.details.location],
+        ['Утас', salonInfo.details.bookingPhone],
+      ], receipt),
+    }),
+  ]);
+}
+
+export async function sendBookingSalonEmails(booking) {
+  await settle(
+    salonEmails().map((to) =>
       sendEmail({
         to,
-        subject: `Шинэ захиалга: ${when}`,
+        subject: `Шинэ захиалга: ${bookingWhen(booking)}`,
         ...render(
           'Шинэ захиалга орж ирлээ',
           booking.payment.paidLate
             ? 'АНХААР: төлбөр хугацаа дууссаны дараа орж ирсэн. Энэ цаг давхцаагүй эсэхийг шалгана уу.'
             : 'Төлбөр QPay-ээр төлөгдсөн.',
-          [['Нэр', booking.customerName], ['Утас', formatPhone(booking.customerPhone)], ...common]
+          [['Нэр', booking.customerName], ['Утас', formatPhone(booking.customerPhone)], ...bookingRows(booking)]
         ),
       })
-    );
-  }
-
-  await settle(jobs);
+    )
+  );
 }
 
-// The same for a paid shop order
-export async function sendProductOrderPaidEmails(order) {
-  const common = [
-    ['Бараа', order.summary],
-    ...(order.delivery
-      ? [['Хүргэх хаяг', order.delivery.address], ['Хүргэлт', order.delivery.fee ? formatMoney(order.delivery.fee) : 'Үнэгүй']]
-      : [['Авах', 'Салон дээрээс']]),
-    ['Төлсөн', formatMoney(order.payment.paidAmount)],
-    ['Захиалгын дугаар', order.orderId],
-  ];
-  const jobs = [];
-  if (order.customerEmail) {
-    const receipt = await safeReceiptPart(order);
-    const title = 'Таны захиалга баталгаажлаа';
-    jobs.push(
-      sendEmail({
-        to: order.customerEmail,
-        subject: `${title}: ${order.orderId}`,
-        ...render(title, order.delivery
-          ? `Сайн байна уу, ${order.customerName}. Бид тантай утсаар холбогдож барааг хүргэж өгнө.`
-          : `Сайн байна уу, ${order.customerName}. Захиалгын дугаараа хэлээд бараагаа салон дээрээс аваарай.`, [
-          ...common,
-          ...(order.delivery ? [] : [['Салоны хаяг', salonInfo.details.location]]),
-          ['Утас', salonInfo.details.bookingPhone],
-        ], receipt),
-      })
-    );
-  }
-  for (const to of salonEmails()) {
-    jobs.push(
+const orderRows = (o) => [
+  ['Бараа', o.summary],
+  ...(o.delivery
+    ? [['Хүргэх хаяг', o.delivery.address], ['Хүргэлт', o.delivery.fee ? formatMoney(o.delivery.fee) : 'Үнэгүй']]
+    : [['Авах', 'Салон дээрээс']]),
+  ['Төлсөн', formatMoney(o.payment.paidAmount)],
+  ['Захиалгын дугаар', o.orderId],
+];
+
+export async function sendProductOrderCustomerEmail(order) {
+  if (!order.customerEmail) return;
+  const receipt = await safeReceiptPart(order);
+  await settle([
+    sendEmail({
+      to: order.customerEmail,
+      subject: `${CONFIRMED}: ${order.orderId}`,
+      ...render(CONFIRMED, order.delivery
+        ? `Сайн байна уу, ${order.customerName}. Бид тантай утсаар холбогдож барааг хүргэж өгнө.`
+        : `Сайн байна уу, ${order.customerName}. Захиалгын дугаараа хэлээд бараагаа салон дээрээс аваарай.`, [
+        ...orderRows(order),
+        ...(order.delivery ? [] : [['Салоны хаяг', salonInfo.details.location]]),
+        ['Утас', salonInfo.details.bookingPhone],
+      ], receipt),
+    }),
+  ]);
+}
+
+export async function sendProductOrderSalonEmails(order) {
+  await settle(
+    salonEmails().map((to) =>
       sendEmail({
         to,
         subject: `Бүтээгдэхүүний шинэ захиалга: ${order.orderId}`,
@@ -159,27 +158,9 @@ export async function sendProductOrderPaidEmails(order) {
           ['Нэр', order.customerName],
           ['Утас', formatPhone(order.customerPhone)],
           ['Имэйл', order.customerEmail || '-'],
-          ...common,
+          ...orderRows(order),
         ]),
       })
-    );
-  }
-  await settle(jobs);
-}
-
-// A receipt that was issued only after the confirmation had gone out
-export async function sendEbarimtEmail(order) {
-  if (!order.customerEmail) return;
-  const receipt = await safeReceiptPart(order);
-  if (!receipt) return;
-  await settle([
-    sendEmail({
-      to: order.customerEmail,
-      subject: `И-баримт: ${order.orderId}`,
-      ...render('Таны и-баримт', `Сайн байна уу, ${order.customerName}. Захиалгын тань и-баримт гарлаа.`, [
-        ['Захиалгын дугаар', order.orderId],
-        ['Төлсөн', formatMoney(order.payment.paidAmount)],
-      ], receipt),
-    }),
-  ]);
+    )
+  );
 }

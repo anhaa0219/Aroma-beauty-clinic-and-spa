@@ -8,6 +8,7 @@ import { homeNews } from '@/lib/newsStore';
 import { isClinicCategory } from '@/lib/serviceCategories';
 import { getCachedServices } from '@/lib/serviceStore';
 import { listProducts } from '@/lib/shopService';
+import { getT } from '@/lib/getT';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,13 +80,14 @@ async function Special({ news }) {
 }
 
 async function Products({ products: promise }) {
+  const t = await getT();
   const products = (await promise).slice(0, MAX_PRODUCTS);
   if (!products.length) return null;
   const cards = products.map((p) => <ProductCard key={p.id} product={p} />);
   return (
-    <Section title="Шилдэг бүтээгдэхүүн" href="/shop" linkLabel="Бүх бүтээгдэхүүн">
+    <Section title={t('Шилдэг бүтээгдэхүүн')} href="/shop" linkLabel={t('Бүх бүтээгдэхүүн')}>
       {products.length >= MOVES_FROM ? (
-        <Drift label="Шилдэг бүтээгдэхүүн" itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
+        <Drift label={t('Шилдэг бүтээгдэхүүн')} itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
       ) : products.length === 1 ? (
         <div className={STILL}><ProductSpotlight product={products[0]} /></div>
       ) : (
@@ -97,23 +99,25 @@ async function Products({ products: promise }) {
 
 // The first item is at the top of the page
 async function News({ news }) {
+  const t = await getT();
   const items = (await news).slice(1);
   if (!items.length) return null;
   return (
-    <Section title="Мэдээ, урамшуулал">
+    <Section title={t('Мэдээ, урамшуулал')}>
       <div className={`${STILL} grid gap-5 ${items.length > 1 ? 'lg:grid-cols-2' : ''}`}>{items.map((n) => <NewsRow key={n.id} item={n} />)}</div>
     </Section>
   );
 }
 
 async function Services() {
+  const t = await getT();
   const services = await loadServices();
   if (!services.length) return null;
   const cards = services.map((s) => <ServiceCard key={s.id} service={s} />);
   return (
-    <Section title="Онцлох үйлчилгээ" href="/services" linkLabel="Бүх үйлчилгээ">
+    <Section title={t('Онцлох үйлчилгээ')} href="/services" linkLabel={t('Бүх үйлчилгээ')}>
       {services.length >= MOVES_FROM ? (
-        <Drift label="Онцлох үйлчилгээ" itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
+        <Drift label={t('Онцлох үйлчилгээ')} itemClassName="w-[17.5rem] sm:w-80">{cards}</Drift>
       ) : (
         <div className={`${STILL} grid gap-5 sm:grid-cols-2 ${{ 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }[services.length] || ''}`}>{cards}</div>
       )}
@@ -121,7 +125,8 @@ async function Services() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getT();
   const products = loadProducts();
   const news = loadNews(products);
 
@@ -147,12 +152,8 @@ export default function HomePage() {
               Aroma Beauty Clinic & Spa
             </h1>
             <div className="mt-8 flex flex-wrap gap-2 sm:gap-3 md:mt-10">
-              <Link href="/booking" className="inline-flex h-13 items-center rounded-full bg-primary px-4 text-base sm:px-7 sm:text-lg font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
-                Цаг захиалах
-              </Link>
-              <Link href="/shop" className="inline-flex h-13 items-center rounded-full bg-white px-4 text-base sm:px-7 sm:text-lg font-bold text-primary hover:bg-white/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
-                Бүтээгдэхүүн
-              </Link>
+              <Link href="/booking" className="inline-flex h-13 items-center rounded-full bg-primary px-4 text-base sm:px-7 sm:text-lg font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">{t('Цаг захиалах')}</Link>
+              <Link href="/shop" className="inline-flex h-13 items-center rounded-full bg-white px-4 text-base sm:px-7 sm:text-lg font-bold text-primary hover:bg-white/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">{t('Бүтээгдэхүүн')}</Link>
             </div>
           </div>
           <Suspense fallback={<div className="h-80 lg:h-[28rem]" />}>
@@ -175,8 +176,8 @@ export default function HomePage() {
         <dl className="grid gap-8 border-t border-border pt-10 md:grid-cols-3 md:gap-12">
           {REASONS.map((r) => (
             <div key={r.title}>
-              <dt className="text-xl font-bold">{r.title}</dt>
-              <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{r.text}</dd>
+              <dt className="text-xl font-bold">{t(r.title)}</dt>
+              <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{t(r.text)}</dd>
             </div>
           ))}
         </dl>

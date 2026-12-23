@@ -2,7 +2,12 @@
 //   booking (AwaitingPayment, slot held) → invoice → customer pays → Pending + paid → eBarimt issued
 import { after } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
-import { sendBookingPaidEmails, sendEbarimtEmail, sendProductOrderPaidEmails } from '@/lib/bookingEmails';
+import {
+  sendBookingCustomerEmail,
+  sendBookingSalonEmails,
+  sendProductOrderCustomerEmail,
+  sendProductOrderSalonEmails,
+} from '@/lib/bookingEmails';
 import Booking from '@/models/Booking';
 import ProductOrder from '@/models/ProductOrder';
 import { cancelInvoice, createEbarimt, createInvoice, findPaidPayment, isQpaySandbox } from '@/lib/qpay';
@@ -40,7 +45,6 @@ export const publicBooking = (b) => ({
   ebarimt: b.ebarimt && {
     type: b.ebarimt.type,
     register: b.ebarimt.register,
-    companyName: b.ebarimt.companyName,
     status: b.ebarimt.status,
     qrData: b.ebarimt.qrData,
     lottery: b.ebarimt.lottery,
@@ -176,8 +180,8 @@ export async function settlePayment({ orderId, token, simulate = false, source =
             'payment.paidAt': paid.paidAt ? new Date(paid.paidAt) : new Date(),
             ...(late && { 'payment.paidLate': true }),
             ...(paid.simulated && { 'payment.simulated': true }),
-            // Claimed together with the payment, so the confirmation email can carry the receipt
-            ...(booking.ebarimt && !paid.simulated && { 'ebarimt.status': 'issuing', 'ebarimt.triedAt': new Date() }),
+            // Claimed together with the payment, so nobody else asks for the same receipt
+            ...(booking.ebarimt && !paid.simulated && claimReceipt()),
           },
           $unset: { holdUntil: 1 },
         },
@@ -189,13 +193,15 @@ export async function settlePayment({ orderId, token, simulate = false, source =
         if (booking.ebarimt?.status === 'issuing') booking = await requestEbarimt(booking);
         const settled = booking;
         // Once per order, without delaying the customer
-        after(() => (isShopOrder(orderId) ? sendProductOrderPaidEmails : sendBookingPaidEmails)(settled));
+        after(() => afterPayment(settled).catch((e) => console.error('After payment error:', orderId, e)));
       }
       else booking = await modelFor(orderId).findOne({ orderId }).lean();
     }
   }
 
   if (booking.payment.status === 'paid') {
+    // The success page keeps asking until the receipt is there
+    if (receiptPending(booking)) after(() => retryEbarimts().catch((e) => console.error('eBarimt retry error:', e)));
     return { status: 200, body: { success: true, paid: true, booking: publicBooking(booking) } };
   }
 
@@ -232,38 +238,66 @@ async function requestEbarimt(booking) {
     };
   } catch (error) {
     console.error('eBarimt error:', orderId, error);
-    update = { $set: { 'ebarimt.status': 'failed', 'ebarimt.error': String(error.message).slice(0, 300) } };
+    const message = String(error.message).slice(0, 300);
+    update = {
+      $set: {
+        'ebarimt.status': 'failed',
+        'ebarimt.error': message,
+        'ebarimt.nextTryAt': new Date(Date.now() + retryGap(e.attempts || 0, message)),
+      },
+    };
   }
-  update.$inc = { 'ebarimt.attempts': 1 };
+  if (!notActivated(update.$set['ebarimt.error'])) update.$inc = { 'ebarimt.attempts': 1 };
   return modelFor(orderId).findOneAndUpdate({ orderId }, update, { returnDocument: 'after' }).lean();
 }
 
-const EBARIMT_RETRY_GAP_MS = 10 * 60_000;
-const EBARIMT_MAX_ATTEMPTS = 20;
+const MINUTE = 60_000;
+const EBARIMT_MAX_ATTEMPTS = 40;
+// QPay answers this until it has activated eBarimt for the salon: keep trying for as long as it takes
+const notActivated = (error) => /EBARIMT_NOT_ENABLED/.test(error || '');
+const claimReceipt = () => ({
+  'ebarimt.status': 'issuing',
+  'ebarimt.triedAt': new Date(),
+  'ebarimt.nextTryAt': new Date(Date.now() + 10 * MINUTE), // in case this attempt dies halfway
+});
+const retryGap = (attempts, error) => (notActivated(error) ? 10 : attempts < 2 ? 0.25 : attempts < 4 ? 1 : attempts < 10 ? 10 : 60) * MINUTE;
 
-// Receipts QPay couldn't issue at payment time are tried again (called while the admin has a page open);
-// the customer gets the receipt by email as soon as one succeeds.
+/**
+ * Tries again for receipts QPay couldn't issue yet; the customer's email goes out as soon as one succeeds.
+ * Called after payments, while a customer waits on the success page and while the admin is open.
+ */
 export async function retryEbarimts() {
   await connectToDatabase();
   const due = () => ({
     'payment.status': 'paid',
     'payment.simulated': { $ne: true },
     'ebarimt.status': { $in: ['pending', 'issuing', 'failed'] },
-    'ebarimt.attempts': { $not: { $gte: EBARIMT_MAX_ATTEMPTS } },
-    'ebarimt.triedAt': { $not: { $gt: new Date(Date.now() - EBARIMT_RETRY_GAP_MS) } },
+    'ebarimt.nextTryAt': { $not: { $gt: new Date() } },
+    $or: [{ 'ebarimt.attempts': { $not: { $gte: EBARIMT_MAX_ATTEMPTS } } }, { 'ebarimt.error': /EBARIMT_NOT_ENABLED/ }],
   });
   for (const Model of [Booking, ProductOrder]) {
     for (let n = 0; n < 5; n++) {
-      const order = await Model.findOneAndUpdate(
-        due(),
-        { $set: { 'ebarimt.status': 'issuing', 'ebarimt.triedAt': new Date() } },
-        { returnDocument: 'after' }
-      ).lean();
+      const order = await Model.findOneAndUpdate(due(), { $set: claimReceipt() }, { returnDocument: 'after' }).lean();
       if (!order) break;
       const result = await requestEbarimt(order);
-      if (result.ebarimt.status === 'issued') await sendEbarimtEmail(result);
+      if (result.ebarimt.status === 'issued') await sendCustomerEmail(result);
+      else if (notActivated(result.ebarimt.error)) return; // the others would get the same answer
     }
   }
+}
+
+const receiptPending = (order) => !!order.ebarimt && !order.payment.simulated && order.ebarimt.status !== 'issued';
+
+const sendCustomerEmail = (order) => (isShopOrder(order.orderId) ? sendProductOrderCustomerEmail : sendBookingCustomerEmail)(order);
+
+// The salon hears at once. The customer gets a single email that carries the receipt, so it waits for the receipt.
+async function afterPayment(order) {
+  await (isShopOrder(order.orderId) ? sendProductOrderSalonEmails : sendBookingSalonEmails)(order);
+  if (!receiptPending(order)) return sendCustomerEmail(order);
+  if (notActivated(order.ebarimt.error)) return;
+  // A short hiccup at QPay or the tax office: try once more without needing anyone's browser
+  await new Promise((resolve) => setTimeout(resolve, 20_000));
+  await retryEbarimts();
 }
 
 async function expireBooking(booking) {

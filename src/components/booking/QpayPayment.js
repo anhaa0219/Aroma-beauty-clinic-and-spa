@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck, Smartphone, Timer } from 'lucide-react';
 import { formatMoney } from '@/lib/formatters';
+import { useT } from '@/components/LangProvider';
 
 const POLL_MS = 4000;
 
@@ -21,9 +22,10 @@ export default function QpayPayment({
   token,
   onPaid,
   onRestart,
-  holdText = 'Энэ хугацаанд таны цагийг барьж байна',
-  expiredText = '15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.',
+  holdText = t('Энэ хугацаанд таны цагийг барьж байна'),
+  expiredText = t('15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.'),
 }) {
+  const t = useT();
   const [invoice, setInvoice] = useState(null);
   const [qrImage, setQrImage] = useState('');
   const [error, setError] = useState('');
@@ -53,16 +55,16 @@ export default function QpayPayment({
         } else if (res.status === 410) {
           setExpired(true);
         } else {
-          setError(data.error || 'Алдаа гарлаа');
+          setError(t(data.error) || t('Алдаа гарлаа'));
         }
       } catch {
-        if (!cancelled) setError('Сүлжээний алдаа. Хуудсаа дахин ачаална уу.');
+        if (!cancelled) setError(t('Сүлжээний алдаа. Хуудсаа дахин ачаална уу.'));
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [orderId, token, onPaid]);
+  }, [orderId, token, onPaid, t]);
 
   // 2. Ask the server whether it's paid
   const check = useCallback(
@@ -82,15 +84,15 @@ export default function QpayPayment({
         } else if (data.expired) {
           setExpired(true);
         } else if (manual) {
-          setError('Төлбөр хараахан орж ирээгүй байна. Төлсөн бол хэдэн секунд хүлээгээд дахин шалгана уу.');
+          setError(t('Төлбөр хараахан орж ирээгүй байна. Төлсөн бол хэдэн секунд хүлээгээд дахин шалгана уу.'));
         }
       } catch {
-        if (manual) setError('Сүлжээний алдаа');
+        if (manual) setError(t('Сүлжээний алдаа'));
       } finally {
         setChecking(false);
       }
     },
-    [orderId, token, onPaid]
+    [orderId, token, onPaid, t]
   );
 
   // Poll while the invoice is open; tick the countdown every second
@@ -122,16 +124,14 @@ export default function QpayPayment({
         <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
           <Timer className="w-7 h-7" />
         </div>
-        <h2 className="text-xl font-extrabold text-foreground">Төлбөрийн хугацаа дууссан</h2>
+        <h2 className="text-xl font-extrabold text-foreground">{t('Төлбөрийн хугацаа дууссан')}</h2>
         <p className="text-sm text-muted-foreground mt-2 mb-6">
           {expiredText}
         </p>
         <button
           onClick={onRestart}
           className="px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-bold hover:opacity-90"
-        >
-          Дахин захиалах
-        </button>
+        >{t('Дахин захиалах')}</button>
       </div>
     );
   }
@@ -147,7 +147,7 @@ export default function QpayPayment({
         ) : (
           <>
             <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
-            <p className="text-muted-foreground">QPay нэхэмжлэх үүсгэж байна...</p>
+            <p className="text-muted-foreground">{t('QPay нэхэмжлэх үүсгэж байна...')}</p>
           </>
         )}
       </div>
@@ -160,7 +160,7 @@ export default function QpayPayment({
     <div className="bg-card border border-border rounded-3xl shadow-xl overflow-hidden">
       {/* Amount + countdown */}
       <div className="bg-linear-to-br from-[#0b3d47] via-primary to-[#0b3d47] text-white p-6 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">QPay-ээр төлөх</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{t('QPay-ээр төлөх')}</p>
         <p className="text-4xl font-extrabold tabular-nums mt-2">{formatMoney(invoice.amount)}</p>
         <p
           className={`inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-sm font-bold tabular-nums ${
@@ -177,8 +177,7 @@ export default function QpayPayment({
         {banks.length > 0 && (
           <div className="md:hidden mb-6">
             <p className="flex items-center gap-2 text-sm font-bold text-foreground mb-3">
-              <Smartphone className="w-4 h-4 text-primary" /> Банкны аппаа сонгоно уу
-            </p>
+              <Smartphone className="w-4 h-4 text-primary" />{' '}{t('Банкны аппаа сонгоно уу')}</p>
             <BankGrid banks={banks} />
           </div>
         )}
@@ -186,28 +185,24 @@ export default function QpayPayment({
         {/* QR — scan with any bank app */}
         <div className="flex flex-col items-center">
           <p className="text-sm font-bold text-foreground mb-3">
-            <span className="md:hidden">Эсвэл өөр утаснаас </span>QR кодыг банкны аппаар уншуулна уу
-          </p>
+            <span className="md:hidden">{t('Эсвэл өөр утаснаас')}{' '}</span>{t('QR кодыг банкны аппаар уншуулна уу')}</p>
           {qrImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={qrImage}
-              alt="QPay QR код"
+              alt={t('QPay QR код')}
               className="w-60 h-60 md:w-72 md:h-72 rounded-2xl border border-border bg-white p-2"
             />
           ) : (
             <div className="w-60 h-60 rounded-2xl bg-muted animate-pulse" />
           )}
           <p className="flex items-center gap-2 text-sm text-muted-foreground mt-4">
-            <Loader2 className="w-4 h-4 animate-spin text-primary" /> Төлбөр хүлээж байна...
-          </p>
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />{' '}{t('Төлбөр хүлээж байна...')}</p>
         </div>
 
         {banks.length > 0 && (
           <div className="hidden md:block mt-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-center">
-              Дэмжигдэх банкууд
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-center">{t('Дэмжигдэх банкууд')}</p>
             <BankGrid banks={banks} />
           </div>
         )}
@@ -222,22 +217,18 @@ export default function QpayPayment({
           disabled={checking}
           className="w-full mt-6 inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/20 hover:opacity-90 disabled:opacity-60"
         >
-          <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} /> Төлбөр шалгах
-        </button>
+          <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />{' '}{t('Төлбөр шалгах')}</button>
 
         {invoice.canSimulate && (
           <button
             onClick={() => check({ simulate: true })}
             disabled={checking}
             className="w-full mt-3 py-3 rounded-2xl border-2 border-dashed border-amber-400 text-amber-800 bg-amber-50 font-bold text-sm hover:bg-amber-100"
-          >
-            🧪 Туршилт: төлсөн болгох (sandbox)
-          </button>
+          >{t('🧪 Туршилт: төлсөн болгох (sandbox)')}</button>
         )}
 
         <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mt-4">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Төлбөр QPay-ээр аюулгүй дамжина
-        </p>
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{' '}{t('Төлбөр QPay-ээр аюулгүй дамжина')}</p>
       </div>
     </div>
   );

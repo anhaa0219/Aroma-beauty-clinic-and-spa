@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { settlePayment } from '@/lib/paymentService';
 
+export const maxDuration = 60; // the receipt may be tried again after the answer
+
 // POST { orderId, token, manual?, simulate? } → has the customer paid? (the browser polls this)
 // manual: the customer pressed "Төлбөр шалгах" — asks QPay now (otherwise QPay is asked sparingly)
 // simulate: development + QPay sandbox only — marks the booking paid without a bank app.

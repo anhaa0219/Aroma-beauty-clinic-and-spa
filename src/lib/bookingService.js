@@ -84,7 +84,7 @@ export async function createBooking({
   requirePhone = true,
   graceMinutes = 0,
   awaitPayment = false, // online checkout: hold the slot while the customer pays with QPay
-  ebarimt, // { type: 'CITIZEN' | 'COMPANY', register?, companyName? } — already validated by the caller
+  ebarimt, // { type: 'CITIZEN' | 'COMPANY', register? } — already validated by the caller
 }) {
   // Only plain strings are accepted (an object here could otherwise crash or alter a DB query)
   const text = (v) => (typeof v === 'string' ? v.trim() : '');

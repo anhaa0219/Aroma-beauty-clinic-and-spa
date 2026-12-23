@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import { salonInfo } from '@/lib/data';
 import Logo from '@/components/layout/Logo';
+import { getT } from '@/lib/getT';
 
 const QUICK_LINKS = [
   { name: 'Нүүр', path: '/' },
@@ -40,7 +41,8 @@ function FooterLink({ href, children }) {
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const t = await getT();
   const { details } = salonInfo;
   const telHref = `tel:${details.bookingPhone.replace(/\D/g, '')}`;
 
@@ -64,18 +66,14 @@ export default function Footer() {
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
               <Sparkles className="w-4 h-4" /> Aroma Beauty Clinic & Spa
             </p>
-            <h3 className="text-2xl md:text-4xl font-extrabold tracking-tight mt-3">Өөртөө цаг гаргаарай</h3>
-            <p className="text-white/70 mt-2 max-w-xl">
-              Онлайнаар хэдхэн алхмаар цагаа захиалж, үйлчилгээ бүрээрээ Loyalty Member болоход ойртоорой.
-            </p>
+            <h3 className="text-2xl md:text-4xl font-extrabold tracking-tight mt-3">{t('Өөртөө цаг гаргаарай')}</h3>
+            <p className="text-white/70 mt-2 max-w-xl">{t('Онлайнаар хэдхэн алхмаар цагаа захиалж, үйлчилгээ бүрээрээ Loyalty Member болоход ойртоорой.')}</p>
           </div>
           <div className="relative flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               href="/booking"
               className="group h-12 inline-flex items-center justify-center gap-2 px-7 rounded-full bg-white text-primary font-extrabold shadow-xl shadow-black/20 hover:-translate-y-0.5 transition-transform"
-            >
-              Цаг захиалах
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            >{t('Цаг захиалах')}<ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
             <a
               href={telHref}
@@ -93,18 +91,16 @@ export default function Footer() {
             <Link href="/" aria-label="Aroma Beauty Clinic & Spa" className="inline-block hover:opacity-90 transition-opacity">
               <Logo onDark />
             </Link>
-            <p className="text-white/65 leading-relaxed text-sm mt-6 max-w-sm">
-              Биеийн спа, арьс арчилгаа, далайн гаралтай Thalgo бүтээгдэхүүн. Өөртөө амралт бэлэглээрэй.
-            </p>
+            <p className="text-white/65 leading-relaxed text-sm mt-6 max-w-sm">{t('Биеийн спа, арьс арчилгаа, далайн гаралтай Thalgo бүтээгдэхүүн. Өөртөө амралт бэлэглээрэй.')}</p>
           </div>
 
           {/* Explore */}
           <div className="md:col-span-4 lg:col-span-2">
-            <ColumnTitle>Цэс</ColumnTitle>
+            <ColumnTitle>{t('Цэс')}</ColumnTitle>
             <ul className="space-y-3">
               {QUICK_LINKS.map((link) => (
                 <li key={link.path}>
-                  <FooterLink href={link.path}>{link.name}</FooterLink>
+                  <FooterLink href={link.path}>{t(link.name)}</FooterLink>
                 </li>
               ))}
             </ul>
@@ -112,11 +108,11 @@ export default function Footer() {
 
           {/* Account */}
           <div className="md:col-span-3 lg:col-span-2">
-            <ColumnTitle>Захиалга</ColumnTitle>
+            <ColumnTitle>{t('Захиалга')}</ColumnTitle>
             <ul className="space-y-3">
               {ACCOUNT_LINKS.map((link) => (
                 <li key={link.name}>
-                  <FooterLink href={link.path}>{link.name}</FooterLink>
+                  <FooterLink href={link.path}>{t(link.name)}</FooterLink>
                 </li>
               ))}
             </ul>
@@ -124,13 +120,13 @@ export default function Footer() {
 
           {/* Contact & hours */}
           <div className="col-span-2 md:col-span-5 lg:col-span-4">
-            <ColumnTitle>Холбоо барих</ColumnTitle>
+            <ColumnTitle>{t('Холбоо барих')}</ColumnTitle>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 rounded-2xl bg-white/[0.05] border border-white/10 p-3">
                 <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4 text-amber-300" />
                 </span>
-                <span className="text-sm text-white/80 leading-relaxed pt-1.5">{details.location}</span>
+                <span className="text-sm text-white/80 leading-relaxed pt-1.5">{t(details.location)}</span>
               </li>
               <li className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
@@ -147,7 +143,7 @@ export default function Footer() {
                     <Clock className="w-4 h-4 text-amber-300" />
                   </span>
                   <span className="text-sm leading-tight">
-                    <span className="block text-[13px] text-white/50">Өдөр бүр</span>
+                    <span className="block text-[13px] text-white/50">{t('Өдөр бүр')}</span>
                     <span className="font-semibold tabular-nums">{details.workingHours}</span>
                   </span>
                 </div>
@@ -170,11 +166,9 @@ export default function Footer() {
         {/* --- BOTTOM BAR --- */}
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-white/50 tracking-wide text-center md:text-left">
-            &copy; {new Date().getFullYear()} Aroma Beauty Clinic & Spa. Бүх эрх хуулиар хамгаалагдсан.
-          </p>
+            &copy; {new Date().getFullYear()}{' '}{t('Aroma Beauty Clinic & Spa. Бүх эрх хуулиар хамгаалагдсан.')}</p>
           <span className="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-white/[0.06] border border-white/10 text-xs text-white/60">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-            Төлбөрийн найдвартай үйлчилгээ <b className="text-white tracking-widest">QPAY</b>
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />{t('Төлбөрийн найдвартай үйлчилгээ')}{' '}<b className="text-white tracking-widest">QPAY</b>
           </span>
         </div>
       </div>

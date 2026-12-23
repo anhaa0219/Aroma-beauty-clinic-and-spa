@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { addDays } from '@/lib/formatters';
+import { MONTHS_EN, addDays } from '@/lib/formatters';
+import { useT } from '@/components/LangProvider';
 
 const WEEKDAYS = ['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня']; // Mon → Sun
 
@@ -20,6 +21,7 @@ const monthIndex = (dateString) => {
  * - marks: { 'YYYY-MM-DD': count } shows a small booking count under the day
  */
 export default function CalendarPicker({ value, onChange, minDate, maxDays, today = minDate, marks }) {
+  const t = useT();
   const maxDate = minDate && maxDays != null ? addDays(minDate, maxDays) : null;
 
   const [view, setView] = useState(() => monthIndex(value || today || minDate));
@@ -45,20 +47,20 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
           type="button"
           onClick={() => setView((v) => v - 1)}
           disabled={!canGoPrev}
-          aria-label="Өмнөх сар"
+          aria-label={t('Өмнөх сар')}
           className="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div className="text-center leading-tight">
-          <p className="font-extrabold text-lg text-foreground">{month + 1}-р сар</p>
-          <p className="text-xs text-muted-foreground">{year} он</p>
+          <p className="font-extrabold text-lg text-foreground">{t.lang === 'en' ? MONTHS_EN[month] : `${month + 1}-р сар`}</p>
+          <p className="text-xs text-muted-foreground">{t.lang === 'en' ? year : `${year} он`}</p>
         </div>
         <button
           type="button"
           onClick={() => setView((v) => v + 1)}
           disabled={!canGoNext}
-          aria-label="Дараагийн сар"
+          aria-label={t('Дараагийн сар')}
           className="w-9 h-9 rounded-full flex items-center justify-center text-primary hover:bg-primary/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronRight className="w-5 h-5" />
@@ -71,7 +73,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
             key={d}
             className={`text-center text-[13px] font-bold py-1 ${i >= 5 ? 'text-rose-400' : 'text-muted-foreground'}`}
           >
-            {d}
+            {t(d)}
           </div>
         ))}
       </div>

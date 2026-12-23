@@ -2,6 +2,7 @@
 
 import { Children, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useT } from '@/components/LangProvider';
 
 const SPEED = 26; // pixels per second
 const COPIES = 4; // enough to fill the screen on both sides wherever the row starts over
@@ -13,6 +14,7 @@ const REST_MS = 5000; // stays still this long after the visitor moved it
  * has the focus, and never moves by itself for people who asked for reduced motion.
  */
 export default function Drift({ label, itemClassName, children }) {
+  const t = useT();
   const items = Children.toArray(children);
   const track = useRef(null);
   const firstSet = useRef(null);
@@ -93,11 +95,11 @@ export default function Drift({ label, itemClassName, children }) {
       </div>
       {overflows && (
         <div className="mx-auto mt-4 flex max-w-7xl justify-end gap-2 px-4 sm:px-8">
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Хөдөлгөөнийг үргэлжлүүлэх' : 'Хөдөлгөөнийг зогсоох'} className={control}>
+          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? t('Хөдөлгөөнийг үргэлжлүүлэх') : t('Хөдөлгөөнийг зогсоох')} className={control}>
             {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
           </button>
-          <button type="button" onClick={() => move(-1)} aria-label="Өмнөх" className={control}><ChevronLeft className="h-5 w-5" /></button>
-          <button type="button" onClick={() => move(1)} aria-label="Дараах" className={control}><ChevronRight className="h-5 w-5" /></button>
+          <button type="button" onClick={() => move(-1)} aria-label={t('Өмнөх')} className={control}><ChevronLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={() => move(1)} aria-label={t('Дараах')} className={control}><ChevronRight className="h-5 w-5" /></button>
         </div>
       )}
     </section>

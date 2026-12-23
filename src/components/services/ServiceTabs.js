@@ -4,28 +4,31 @@ import { useState } from 'react';
 import { ChevronDown, Clock } from 'lucide-react';
 import BookButton from '@/components/services/BookButton';
 import { formatMoney } from '@/lib/formatters';
+import { useT } from '@/components/LangProvider';
 
 const FIRST = 6; // treatments shown before "show all"
 const LONG_TEXT = 90;
 
 function Service({ service }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
-  const long = service.description.length > LONG_TEXT;
+  const description = t(service.description || '');
+  const long = description.length > LONG_TEXT;
   return (
     <li className="flex flex-col rounded-2xl border border-border bg-card p-5">
-      <h3 className="text-lg leading-snug font-bold text-pretty">{service.name}</h3>
+      <h3 className="text-lg leading-snug font-bold text-pretty">{t(service.name)}</h3>
       {service.description && (
-        <p className={`mt-1 text-base leading-relaxed text-muted-foreground ${long && !open ? 'line-clamp-2' : ''}`}>{service.description}</p>
+        <p className={`mt-1 text-base leading-relaxed text-muted-foreground ${long && !open ? 'line-clamp-2' : ''}`}>{description}</p>
       )}
       {long && (
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="inline-flex min-h-11 cursor-pointer items-center gap-1 self-start text-base font-semibold text-primary">
-          {open ? 'Хураах' : 'Дэлгэрэнгүй'} <ChevronDown className={`h-4 w-4 ${open ? 'rotate-180' : ''}`} />
+          {open ? t('Хураах') : t('Дэлгэрэнгүй')} <ChevronDown className={`h-4 w-4 ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="text-lg font-extrabold tabular-nums">{service.price ? formatMoney(service.price) : 'Үнэ лавлах'}</span>
-          <span className="inline-flex items-center gap-1.5 text-base text-muted-foreground"><Clock className="h-4 w-4" /> {service.durationMinutes} мин</span>
+          <span className="text-lg font-extrabold tabular-nums">{service.price ? formatMoney(service.price) : t('Үнэ лавлах')}</span>
+          <span className="inline-flex items-center gap-1.5 text-base text-muted-foreground"><Clock className="h-4 w-4" /> {service.durationMinutes}{' '}{t('мин')}</span>
         </p>
         <BookButton service={service} />
       </div>
@@ -34,6 +37,7 @@ function Service({ service }) {
 }
 
 function Group({ group }) {
+  const t = useT();
   const [all, setAll] = useState(false);
   const shown = all ? group.services : group.services.slice(0, FIRST);
   return (
@@ -42,8 +46,7 @@ function Group({ group }) {
         {shown.map((s) => <Service key={s.id} service={s} />)}
       </ul>
       {shown.length < group.services.length && (
-        <button type="button" onClick={() => setAll(true)} className="mx-auto mt-8 flex h-12 cursor-pointer items-center gap-2 rounded-full border border-primary px-7 text-base font-bold text-primary hover:bg-primary/5">
-          Бүгдийг үзэх ({group.services.length}) <ChevronDown className="h-5 w-5" />
+        <button type="button" onClick={() => setAll(true)} className="mx-auto mt-8 flex h-12 cursor-pointer items-center gap-2 rounded-full border border-primary px-7 text-base font-bold text-primary hover:bg-primary/5">{t('Бүгдийг үзэх (')}{group.services.length}) <ChevronDown className="h-5 w-5" />
         </button>
       )}
     </>
@@ -52,10 +55,11 @@ function Group({ group }) {
 
 /** One category at a time keeps the page short. */
 export default function ServiceTabs({ groups }) {
+  const t = useT();
   const [active, setActive] = useState(groups[0]?.key);
   return (
     <>
-      <div className="mt-10 mb-8 flex flex-wrap gap-2 md:mt-12" role="group" aria-label="Үйлчилгээний төрөл">
+      <div className="mt-10 mb-8 flex flex-wrap gap-2 md:mt-12" role="group" aria-label={t('Үйлчилгээний төрөл')}>
         {groups.map((g) => (
           <button
             key={g.key}
@@ -66,7 +70,7 @@ export default function ServiceTabs({ groups }) {
               g.key === active ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground hover:bg-primary/10'
             }`}
           >
-            {g.label} <span className="ml-1 font-semibold tabular-nums opacity-70">{g.services.length}</span>
+            {t(g.label)} <span className="ml-1 font-semibold tabular-nums opacity-70">{g.services.length}</span>
           </button>
         ))}
       </div>

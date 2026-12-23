@@ -6,6 +6,7 @@ import { EmptyNote, ErrorNote, PageHeader, Segmented, listCard, primaryButton, q
 import useShopOrders from '@/hooks/useShopOrders';
 import { formatMoney } from '@/lib/formatters';
 import { formatPhone } from '@/lib/loyalty';
+import { pendingReceiptText } from '@/lib/ebarimt';
 
 const TABS = [
   { key: 'Pending', label: 'Шинэ' },
@@ -45,7 +46,7 @@ export default function AdminOrdersPage() {
                     {o.delivery ? `Хүргэнэ: ${o.delivery.address}` : 'Салоноос авна'}
                   </p>
                   {o.payment.paidLate && <p className="font-semibold text-amber-800">Хугацаа дууссаны дараа төлсөн. Үлдэгдлээ шалгана уу.</p>}
-                  {!o.payment.simulated && o.ebarimt && o.ebarimt.status !== 'issued' && <p className="text-amber-800">И-баримт хараахан гараагүй</p>}
+                  {!o.payment.simulated && o.ebarimt && o.ebarimt.status !== 'issued' && <p className="text-amber-800">И-баримт {pendingReceiptText(o.ebarimt)}</p>}
                   <p className="text-sm text-muted-foreground tabular-nums">
                     {o.orderId} · {new Date(o.payment.paidAt).toLocaleString('sv-SE', { timeZone: 'Asia/Ulaanbaatar' }).slice(0, 16)}
                     {o.payment.simulated && ' · туршилт'}

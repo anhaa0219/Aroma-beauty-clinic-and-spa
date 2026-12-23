@@ -36,7 +36,7 @@ export async function POST(req) {
     const session = await getSession();
     const body = await req.json();
 
-    const ebarimt = await ebarimtChoice(body.ebarimt);
+    const ebarimt = ebarimtChoice(body.ebarimt);
     if (!ebarimt.ok) return NextResponse.json({ success: false, error: ebarimt.error }, { status: 400 });
 
     let user = null;

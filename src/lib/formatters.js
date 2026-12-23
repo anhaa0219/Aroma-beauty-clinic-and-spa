@@ -18,4 +18,14 @@ export const formatDateMn = (dateString) => {
   return `${dt.getUTCMonth() + 1}-р сарын ${dt.getUTCDate()}, ${WEEKDAYS_MN[dt.getUTCDay()]}`;
 };
 
+const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// In the visitor's language: "10-р сарын 1, Пүрэв" | "Thursday, October 1"
+export const formatDate = (dateString, lang) => {
+  if (lang !== 'en') return formatDateMn(dateString);
+  const dt = parseDate(dateString);
+  return `${WEEKDAYS_EN[dt.getUTCDay()]}, ${MONTHS_EN[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+};
+
 export const formatMoney = (amount) => `₮${(amount || 0).toLocaleString()}`;

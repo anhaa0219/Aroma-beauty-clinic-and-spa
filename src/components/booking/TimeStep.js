@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Loader2, Minus, Plus } from 'lucide-react';
 import CalendarPicker from '@/components/booking/CalendarPicker';
 import { BOOKING_WINDOW_DAYS, WORKER_COUNT, salonNow, serializeItems } from '@/lib/schedule';
-import { addDays, formatDateMn, formatMoney } from '@/lib/formatters';
+import { addDays, formatDate, formatMoney } from '@/lib/formatters';
+import { useT } from '@/components/LangProvider';
 
 const QUICK_DAYS = 14;
 const WEEKDAY_SHORT = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
@@ -20,6 +21,7 @@ const weekday = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
  * only bookable times are shown and tapping one moves on.
  */
 export default function TimeStep({ order, items, initialDate, onQuantity, onAddService, onPick }) {
+  const t = useT();
   const [today] = useState(() => salonNow().date);
   const [date, setDate] = useState(initialDate || today);
   // Until the customer picks a day, full days are skipped automatically
@@ -78,7 +80,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
           {order.lines.map((l) => (
             <li key={l.serviceId} className="flex items-center justify-between gap-3">
               <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-snug">{l.serviceName}</span>
+                <span className="block text-sm font-semibold leading-snug">{t(l.serviceName)}</span>
                 <span className="text-xs text-muted-foreground">{formatMoney(l.price * l.quantity)}</span>
               </span>
               <span className="shrink-0 flex items-center gap-2">
@@ -87,17 +89,17 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
                   className={round}
                   onClick={() => onQuantity(l.serviceId, -1)}
                   disabled={order.people <= 1}
-                  aria-label={`${l.serviceName}: хүн хасах`}
+                  aria-label={t('{0}: хүн хасах', t(l.serviceName))}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-12 text-center text-sm font-bold tabular-nums">{l.quantity} хүн</span>
+                <span className="w-12 text-center text-sm font-bold tabular-nums">{l.quantity}{' '}{t('хүн')}</span>
                 <button
                   type="button"
                   className={round}
                   onClick={() => onQuantity(l.serviceId, 1)}
                   disabled={order.people >= WORKER_COUNT}
-                  aria-label={`${l.serviceName}: хүн нэмэх`}
+                  aria-label={t('{0}: хүн нэмэх', t(l.serviceName))}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -106,23 +108,21 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
           ))}
         </ul>
         {order.people < WORKER_COUNT && (
-          <button type="button" onClick={onAddService} className="mt-2 min-h-10 text-sm font-semibold text-primary cursor-pointer">
-            + Хамт ирэх хүнд өөр үйлчилгээ нэмэх
-          </button>
+          <button type="button" onClick={onAddService} className="mt-2 min-h-10 text-sm font-semibold text-primary cursor-pointer">{t('+ Хамт ирэх хүнд өөр үйлчилгээ нэмэх')}</button>
         )}
       </div>
 
       {/* Day */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="font-bold">{formatDateMn(date)}</h3>
+          <h3 className="font-bold">{formatDate(date, t.lang)}</h3>
           <button
             type="button"
             onClick={() => setShowCalendar((v) => !v)}
             aria-expanded={showCalendar}
             className="min-h-10 inline-flex items-center gap-1.5 text-sm font-semibold text-primary cursor-pointer"
           >
-            <CalendarDays className="w-4 h-4" /> {showCalendar ? 'Хаах' : 'Календарь'}
+            <CalendarDays className="w-4 h-4" /> {showCalendar ? t('Хаах') : t('Календарь')}
           </button>
         </div>
         {showCalendar ? (
@@ -150,7 +150,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
                 }`}
               >
                 <span className={`text-xs font-semibold ${d === date ? '' : 'text-muted-foreground'}`}>
-                  {i === 0 ? 'Өнөөдөр' : i === 1 ? 'Маргааш' : WEEKDAY_SHORT[weekday(d)]}
+                  {i === 0 ? t('Өнөөдөр') : i === 1 ? t('Маргааш') : t(WEEKDAY_SHORT[weekday(d)])}
                 </span>
                 <span className="text-xl font-extrabold tabular-nums">{Number(d.slice(8))}</span>
               </button>
@@ -163,17 +163,14 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
       <div className="min-h-48" aria-live="polite">
         {!current ? (
           <p className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" /> Сул цаг хайж байна...
-          </p>
+            <Loader2 className="w-5 h-5 animate-spin text-primary" />{' '}{t('Сул цаг хайж байна...')}</p>
         ) : current.error ? (
           <div className="py-12 text-center">
-            <p className="text-rose-600 font-medium mb-3">Сул цагийг ачаалж чадсангүй.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-11 px-6 rounded-full bg-primary text-primary-foreground font-bold cursor-pointer">
-              Дахин оролдох
-            </button>
+            <p className="text-rose-600 font-medium mb-3">{t('Сул цагийг ачаалж чадсангүй.')}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-11 px-6 rounded-full bg-primary text-primary-foreground font-bold cursor-pointer">{t('Дахин оролдох')}</button>
           </div>
         ) : current.times.length === 0 ? (
-          <p className="py-14 text-center text-muted-foreground">Энэ өдөр сул цаг алга. Өөр өдөр сонгоно уу.</p>
+          <p className="py-14 text-center text-muted-foreground">{t('Энэ өдөр сул цаг алга. Өөр өдөр сонгоно уу.')}</p>
         ) : (
           <div className="space-y-5">
             {PERIODS.map(({ label, from, to }) => {
@@ -181,7 +178,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
               if (!times.length) return null;
               return (
                 <div key={label}>
-                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">{label}</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground mb-2">{t(label)}</h4>
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                     {times.map((s) => (
                       <button

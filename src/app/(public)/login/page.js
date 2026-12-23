@@ -5,12 +5,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Crown, Mail, MailOpen } from 'lucide-react';
 import { notifyAuthChanged } from '@/hooks/useCustomer';
 import { normalizeEmail } from '@/lib/loyalty';
+import { useT } from '@/components/LangProvider';
 
 // Only allow redirects back into this site (no "//host" or "/\host" tricks)
 const safeNext = (next) =>
   next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/account';
 
 function LoginContent() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get('next'));
@@ -49,14 +51,14 @@ function LoginContent() {
         setDevCode(data.devCode || '');
         setCooldown(data.resendAfter || 60);
       } else {
-        setError(data.error);
+        setError(t(data.error));
         if (data.retryAfter) {
           setStep('code');
           setCooldown(data.retryAfter);
         }
       }
     } catch {
-      setError('Сүлжээний алдаа. Дахин оролдоно уу.');
+      setError(t('Сүлжээний алдаа. Дахин оролдоно уу.'));
     } finally {
       setBusy(false);
     }
@@ -78,11 +80,11 @@ function LoginContent() {
         // New customers add their name + phone once, then continue where they were going
         router.replace(data.needsProfile ? `/account?next=${encodeURIComponent(next)}` : next);
       } else {
-        setError(data.error);
+        setError(t(data.error));
         setCode('');
       }
     } catch {
-      setError('Сүлжээний алдаа. Дахин оролдоно уу.');
+      setError(t('Сүлжээний алдаа. Дахин оролдоно уу.'));
     } finally {
       setBusy(false);
     }
@@ -99,15 +101,14 @@ function LoginContent() {
             {step === 'email' ? <Mail className="w-8 h-8" /> : <MailOpen className="w-8 h-8" />}
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
-            {step === 'email' ? 'Нэвтрэх' : 'Код оруулах'}
+            {step === 'email' ? t('Нэвтрэх') : t('Код оруулах')}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
             {step === 'email' ? (
-              'Имэйл хаяг руу тань нэг удаагийн код очно'
+              t('Имэйл хаяг руу тань нэг удаагийн код очно')
             ) : (
               <>
-                <b className="text-foreground">{email}</b> хаяг руу илгээсэн 6 оронтой кодыг оруулна уу
-              </>
+                <b className="text-foreground">{email}</b>{' '}{t('хаяг руу илгээсэн 6 оронтой кодыг оруулна уу')}</>
             )}
           </p>
         </div>
@@ -121,7 +122,7 @@ function LoginContent() {
             className="space-y-5"
           >
             <label className="block">
-              <span className="block text-sm font-semibold text-foreground mb-2 ml-1">Имэйл хаяг</span>
+              <span className="block text-sm font-semibold text-foreground mb-2 ml-1">{t('Имэйл хаяг')}</span>
               <input
                 type="email"
                 inputMode="email"
@@ -139,7 +140,7 @@ function LoginContent() {
               disabled={!email || busy}
               className="w-full py-3.5 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:cursor-not-allowed transition-all"
             >
-              {busy ? 'Илгээж байна...' : 'Код авах'}
+              {busy ? t('Илгээж байна...') : t('Код авах')}
             </button>
           </form>
         ) : (
@@ -151,8 +152,7 @@ function LoginContent() {
             className="space-y-5"
           >
             {devCode && (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">
-                Туршилтын горим (имэйл тохируулаагүй): код <b className="tracking-widest">{devCode}</b>
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">{t('Туршилтын горим (имэйл тохируулаагүй): код')}{' '}<b className="tracking-widest">{devCode}</b>
               </p>
             )}
             <input
@@ -176,9 +176,9 @@ function LoginContent() {
               disabled={code.length !== 6 || busy}
               className="w-full py-3.5 rounded-2xl font-bold bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:opacity-90 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none disabled:cursor-not-allowed transition-all"
             >
-              {busy ? 'Шалгаж байна...' : 'Нэвтрэх'}
+              {busy ? t('Шалгаж байна...') : t('Нэвтрэх')}
             </button>
-            <p className="text-xs text-muted-foreground text-center">Имэйл ирэхгүй бол Spam хавтсаа шалгана уу.</p>
+            <p className="text-xs text-muted-foreground text-center">{t('Имэйл ирэхгүй бол Spam хавтсаа шалгана уу.')}</p>
             <div className="flex items-center justify-between text-sm">
               <button
                 type="button"
@@ -188,15 +188,14 @@ function LoginContent() {
                 }}
                 className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
               >
-                <ArrowLeft className="w-4 h-4" /> Имэйл солих
-              </button>
+                <ArrowLeft className="w-4 h-4" />{' '}{t('Имэйл солих')}</button>
               <button
                 type="button"
                 onClick={sendCode}
                 disabled={cooldown > 0 || busy}
                 className="font-semibold text-primary disabled:text-muted-foreground disabled:cursor-not-allowed"
               >
-                {cooldown > 0 ? `Дахин илгээх (${cooldown})` : 'Дахин илгээх'}
+                {cooldown > 0 ? t('Дахин илгээх ({0})', cooldown) : t('Дахин илгээх')}
               </button>
             </div>
           </form>
@@ -204,7 +203,7 @@ function LoginContent() {
 
         <div className="mt-8 pt-6 border-t border-border flex items-start gap-3 text-xs text-muted-foreground">
           <Crown className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-          <p>3 сая ₮-өөс дээш үйлчилгээ авбал 6 сар, 10 сая ₮ бол 12 сарын Loyalty Member эрх автоматаар нээгдэнэ.</p>
+          <p>{t('3 сая ₮-өөс дээш үйлчилгээ авбал 6 сар, 10 сая ₮ бол 12 сарын Loyalty Member эрх автоматаар нээгдэнэ.')}</p>
         </div>
       </div>
     </div>

@@ -6,11 +6,13 @@ import DetailsStep from '@/components/booking/DetailsStep';
 import { salonInfo } from '@/lib/data';
 import { formatMoney } from '@/lib/formatters';
 import { MAX_PRODUCT_QUANTITY } from '@/lib/products';
+import { useT } from '@/components/LangProvider';
 
 const MIN_ADDRESS = 10; // same rule as the server
 
 /** Quantity → "buy" opens the form in place: contact details, pickup or delivery → QPay. */
 export default function BuyPanel({ product, settings }) {
+  const t = useT();
   const [quantity, setQuantity] = useState(1);
   const [ordering, setOrdering] = useState(false);
   const [deliver, setDeliver] = useState(false);
@@ -26,13 +28,10 @@ export default function BuyPanel({ product, settings }) {
 
   if (!product.available) {
     return (
-      <p className="mt-6 rounded-2xl bg-muted p-5 font-medium">
-        Одоогоор дууссан байна. Хэзээ ирэхийг{' '}
+      <p className="mt-6 rounded-2xl bg-muted p-5 font-medium">{t('Одоогоор дууссан байна. Хэзээ ирэхийг')}{' '}
         <a href={`tel:${salonInfo.details.bookingPhone}`} className="font-bold text-primary underline underline-offset-4">
           {salonInfo.details.bookingPhone}
-        </a>{' '}
-        дугаараас лавлаарай.
-      </p>
+        </a>{' '}{t('дугаараас лавлаарай.')}</p>
     );
   }
 
@@ -57,25 +56,23 @@ export default function BuyPanel({ product, settings }) {
   return (
     <div className="mt-6">
       <div className="flex items-center gap-3">
-        <div className="flex shrink-0 items-center rounded-full border border-border p-0.5" role="group" aria-label="Тоо ширхэг">
-          <button type="button" aria-label="Хасах" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)} className={stepClass}>
+        <div className="flex shrink-0 items-center rounded-full border border-border p-0.5" role="group" aria-label={t('Тоо ширхэг')}>
+          <button type="button" aria-label={t('Хасах')} disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)} className={stepClass}>
             <Minus className="h-4 w-4" />
           </button>
           <span className="w-7 text-center text-lg font-bold tabular-nums" aria-live="polite">{quantity}</span>
-          <button type="button" aria-label="Нэмэх" disabled={quantity >= max} onClick={() => setQuantity(quantity + 1)} className={stepClass}>
+          <button type="button" aria-label={t('Нэмэх')} disabled={quantity >= max} onClick={() => setQuantity(quantity + 1)} className={stepClass}>
             <Plus className="h-4 w-4" />
           </button>
         </div>
         {ordering ? (
-          <p className="text-lg font-bold tabular-nums">Нийт {formatMoney(total)}</p>
+          <p className="text-lg font-bold tabular-nums">{t('Нийт')}{' '}{formatMoney(total)}</p>
         ) : (
           <button
             type="button"
             onClick={() => setOrdering(true)}
             className="h-13 min-w-0 flex-1 rounded-full bg-primary px-5 font-bold text-primary-foreground transition-opacity hover:opacity-90 cursor-pointer"
-          >
-            Худалдан авах
-          </button>
+          >{t('Худалдан авах')}</button>
         )}
       </div>
 
@@ -87,28 +84,28 @@ export default function BuyPanel({ product, settings }) {
             endpoint="/api/shop/orders"
             payPath="/shop/pay"
             emailRequired
-            emailHint="Захиалгын дугаар энэ хаягаар очно."
-            note="Төлбөр QPay-ээр аюулгүй дамжина."
+            emailHint={t('Захиалгын дугаар, и-баримт энэ хаягаар очно.')}
+            note={t('Төлбөр QPay-ээр аюулгүй дамжина.')}
             extra={deliver ? { delivery: { address: address.trim() } } : undefined}
             extraError={addressMissing ? 'shop-address' : null}
           >
             {(tried) => (
               <fieldset>
-                <legend className="mb-1.5 text-sm font-bold">Хэрхэн авах вэ?</legend>
+                <legend className="mb-1.5 text-sm font-bold">{t('Хэрхэн авах вэ?')}</legend>
                 <div className="grid gap-3">
-                  {receiveOption(false, Store, 'Салон дээрээс авах', salonInfo.details.location)}
+                  {receiveOption(false, Store, t('Салон дээрээс авах'), t(salonInfo.details.location))}
                   {settings.deliveryEnabled &&
-                    receiveOption(true, Truck, 'Хүргэлтээр авах', settings.deliveryFee ? `+${formatMoney(settings.deliveryFee)}` : 'Үнэгүй')}
+                    receiveOption(true, Truck, t('Хүргэлтээр авах'), settings.deliveryFee ? `+${formatMoney(settings.deliveryFee)}` : t('Үнэгүй'))}
                 </div>
                 {deliver && (
                   <div className="mt-4">
-                    <label htmlFor="shop-address" className="mb-1.5 block text-sm font-bold">Хүргүүлэх хаяг</label>
+                    <label htmlFor="shop-address" className="mb-1.5 block text-sm font-bold">{t('Хүргүүлэх хаяг')}</label>
                     <textarea
                       id="shop-address"
                       rows={3}
                       maxLength={300}
                       autoComplete="street-address"
-                      placeholder="Дүүрэг, хороо, байр, орц, давхар, тоот"
+                      placeholder={t('Дүүрэг, хороо, байр, орц, давхар, тоот')}
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       aria-invalid={tried && addressMissing}
@@ -116,7 +113,7 @@ export default function BuyPanel({ product, settings }) {
                         tried && addressMissing ? 'border-rose-500' : 'border-border'
                       }`}
                     />
-                    {tried && addressMissing && <p className="mt-1.5 text-sm text-rose-600">Хаягаа дэлгэрэнгүй бичнэ үү</p>}
+                    {tried && addressMissing && <p className="mt-1.5 text-sm text-rose-600">{t('Хаягаа дэлгэрэнгүй бичнэ үү')}</p>}
                   </div>
                 )}
               </fieldset>

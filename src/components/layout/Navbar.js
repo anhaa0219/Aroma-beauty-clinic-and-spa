@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Crown, Menu, UserRound, X } from 'lucide-react';
 import useCustomer from '@/hooks/useCustomer';
 import Logo from '@/components/layout/Logo';
+import { rememberLang } from '@/lib/i18n';
+import { useT } from '@/components/LangProvider';
 
 const NAV_LINKS = [
   { name: 'Үйлчилгээ', path: '/services' },
@@ -18,6 +20,7 @@ const NAV_LINKS = [
 
 // Login link for guests, account link (with Loyalty Member crown) for logged-in customers
 function AccountLink({ customer, onClick, compact = false, className = '' }) {
+  const t = useT();
   // Compact: only the icon until there is room for the words, so the menu links aren't squeezed
   const words = compact ? 'xl:max-[1699px]:sr-only' : '';
   if (customer.status === 'loading') {
@@ -30,7 +33,7 @@ function AccountLink({ customer, onClick, compact = false, className = '' }) {
         onClick={onClick}
         className={`h-10 inline-flex items-center justify-center gap-2 rounded-full ${compact ? 'px-3 min-[1700px]:px-4' : 'px-4'} text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
       >
-        <UserRound className="w-4 h-4" /> <span className={words}>Нэвтрэх</span>
+        <UserRound className="w-4 h-4" /> <span className={words}>{t('Нэвтрэх')}</span>
       </Link>
     );
   }
@@ -55,23 +58,24 @@ function AccountLink({ customer, onClick, compact = false, className = '' }) {
       {loyalty?.isMember ? (
         <span className={`leading-none text-left ${words}`}>
           <span className="block text-[13px] font-bold">Loyalty Member</span>
-          <span className="block text-[10px] font-medium opacity-75 mt-0.5">{loyalty.daysLeft} хоног үлдсэн</span>
+          <span className="block text-[10px] font-medium opacity-75 mt-0.5">{loyalty.daysLeft}{' '}{t('хоног үлдсэн')}</span>
         </span>
       ) : (
-        <span className={`truncate max-w-36 ${words}`}>{user.name || 'Миний бүртгэл'}</span>
+        <span className={`truncate max-w-36 ${words}`}>{user.name || t('Миний бүртгэл')}</span>
       )}
     </Link>
   );
 }
 
 function BookNowButton({ onClick, className = '' }) {
+  const t = useT();
   return (
     <Link
       href="/booking"
       onClick={onClick}
       className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-5 rounded-full bg-primary text-primary-foreground text-[15px] font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
     >
-      <span className="relative z-10">Цаг захиалах</span>
+      <span className="relative z-10">{t('Цаг захиалах')}</span>
       <ArrowRight className="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5" />
       {/* Shiny sweep */}
       <span className="absolute inset-0 translate-x-[-150%] bg-linear-to-r from-transparent via-white/30 to-transparent skew-x-[-30deg] group-hover:translate-x-[150%] transition-transform duration-700 ease-in-out" />
@@ -79,7 +83,29 @@ function BookNowButton({ onClick, className = '' }) {
   );
 }
 
+// Shows the other language; the choice is remembered for a year
+function LangSwitch() {
+  const t = useT();
+  const router = useRouter();
+  const other = t.lang === 'en' ? 'mn' : 'en';
+  return (
+    <button
+      type="button"
+      lang={other}
+      aria-label={other === 'en' ? 'Switch to English' : 'Монгол хэл рүү шилжих'}
+      onClick={() => {
+        rememberLang(other);
+        router.refresh();
+      }}
+      className="inline-flex h-10 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border px-2.5 text-[15px] font-bold text-foreground/80 transition-colors hover:border-primary hover:text-primary"
+    >
+      {other === 'en' ? 'EN' : 'MN'}
+    </button>
+  );
+}
+
 export default function Navbar() {
+  const t = useT();
   const pathname = usePathname();
   const customer = useCustomer();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -107,26 +133,30 @@ export default function Navbar() {
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'
               }`}
             >
-              {link.name}
+              {t(link.name)}
             </Link>
           ))}
         </div>
 
         {/* --- DESKTOP ACTIONS --- */}
         <div className="hidden xl:flex items-center gap-2 shrink-0">
+          <LangSwitch />
           <AccountLink customer={customer} compact />
           <BookNowButton />
         </div>
 
-        {/* --- MOBILE TOGGLE --- */}
+        {/* --- MOBILE: language, menu --- */}
+        <div className="flex items-center gap-2 xl:hidden">
+        <LangSwitch />
         <button
-          className="xl:hidden w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
+          className="w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
-          aria-label="Цэс нээх"
+          aria-label={t('Цэс нээх')}
           aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
+        </div>
       </div>
 
       {/* --- MOBILE MENU --- */}
@@ -144,7 +174,7 @@ export default function Navbar() {
                     : 'text-foreground/90 hover:bg-muted hover:text-primary'
                 }`}
               >
-                {link.name}
+                {t(link.name)}
               </Link>
             ))}
           </div>

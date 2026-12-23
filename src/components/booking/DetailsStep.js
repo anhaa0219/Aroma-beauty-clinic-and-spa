@@ -8,6 +8,7 @@ import useCustomer from '@/hooks/useCustomer';
 import { formatMoney } from '@/lib/formatters';
 import { formatPhone, normalizeEmail, normalizePhone } from '@/lib/loyalty';
 import { PAYMENT_HOLD_MINUTES } from '@/lib/schedule';
+import { useT } from '@/components/LangProvider';
 
 // Name/phone/email of the last booking made on this device, to prefill the next one
 const REMEMBER_KEY = 'aroma:customer';
@@ -50,9 +51,10 @@ export default function DetailsStep({
   extra, // more fields for the request body
   extraError, // element id of an invalid field among the children
   children, // (tried) => more form fields
-  emailHint = 'Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.',
-  note = `Төлбөр төлөх ${PAYMENT_HOLD_MINUTES} минутын турш таны цагийг барина.`,
+  emailHint = t('Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.'),
+  note = t('Төлбөр төлөх {0} минутын турш таны цагийг барина.', PAYMENT_HOLD_MINUTES),
 }) {
+  const t = useT();
   const router = useRouter();
   const customer = useCustomer();
   const user = customer.status === 'customer' ? customer.user : null;
@@ -62,7 +64,7 @@ export default function DetailsStep({
   const [phoneInput, setPhoneInput] = useState(null);
   const [emailInput, setEmailInput] = useState(null);
   const [companyReceipt, setCompanyReceipt] = useState(false);
-  // { type: 'CITIZEN' } | { type: 'COMPANY', register, companyName } | null (company not confirmed yet)
+  // { type: 'CITIZEN' } | { type: 'COMPANY', register } | null (register incomplete)
   const [ebarimt, setEbarimt] = useState({ type: 'CITIZEN' });
   const [tried, setTried] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -75,14 +77,14 @@ export default function DetailsStep({
   const email = normalizeEmail(emailText);
 
   const errors = {
-    name: !name.trim() && 'Нэрээ бичнэ үү',
-    phone: !phone && '8 оронтой утасны дугаараа бичнэ үү',
+    name: !name.trim() && t('Нэрээ бичнэ үү'),
+    phone: !phone && t('8 оронтой утасны дугаараа бичнэ үү'),
     email:
       !email &&
       (emailRequired
-        ? 'Имэйл хаягаа зөв бичнэ үү'
-        : !!emailText.trim() && 'Имэйл хаяг буруу байна. Засах эсвэл хоосон үлдээнэ үү'),
-    ebarimt: !ebarimt && 'Байгууллагын 7 оронтой регистрээ оруулна уу',
+        ? t('Имэйл хаягаа зөв бичнэ үү')
+        : !!emailText.trim() && t('Имэйл хаяг буруу байна. Засах эсвэл хоосон үлдээнэ үү')),
+    ebarimt: !ebarimt && t('Байгууллагын 7 оронтой регистрээ оруулна уу'),
   };
   const shown = tried ? errors : {};
 
@@ -109,7 +111,7 @@ export default function DetailsStep({
           items,
           date,
           time,
-          ebarimt: { type: ebarimt.type, register: ebarimt.register, companyName: ebarimt.companyName },
+          ebarimt,
           ...extra,
         }),
       });
@@ -120,7 +122,7 @@ export default function DetailsStep({
         return;
       }
       if (!data.success) {
-        setError(res.status < 500 && data.error ? data.error : 'Захиалга үүсгэж чадсангүй. Дахин оролдоно уу.');
+        setError(res.status < 500 && data.error ? t(data.error) : t('Захиалга үүсгэж чадсангүй. Дахин оролдоно уу.'));
         setSubmitting(false);
         return;
       }
@@ -131,7 +133,7 @@ export default function DetailsStep({
         sessionStorage.setItem(`aroma:booking:${orderId}`, JSON.stringify(data.data));
         sessionStorage.setItem(`aroma:pay:${orderId}`, data.payToken);
       } catch {
-        setError('Таны хөтөч мэдээлэл хадгалахыг хориглосон байна. Энгийн цонхоор дахин оролдоно уу.');
+        setError(t('Таны хөтөч мэдээлэл хадгалахыг хориглосон байна. Энгийн цонхоор дахин оролдоно уу.'));
         setSubmitting(false);
         return;
       }
@@ -142,14 +144,14 @@ export default function DetailsStep({
       }
       router.push(`${payPath}?orderId=${encodeURIComponent(orderId)}`);
     } catch {
-      setError('Сүлжээний алдаа. Дахин оролдоно уу.');
+      setError(t('Сүлжээний алдаа. Дахин оролдоно уу.'));
       setSubmitting(false);
     }
   };
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <Field id="booking-name" label="Нэр" error={shown.name}>
+      <Field id="booking-name" label={t('Нэр')} error={shown.name}>
         <input
           id="booking-name"
           autoComplete="name"
@@ -160,7 +162,7 @@ export default function DetailsStep({
         />
       </Field>
 
-      <Field id="booking-phone" label="Утасны дугаар" error={shown.phone}>
+      <Field id="booking-phone" label={t('Утасны дугаар')} error={shown.phone}>
         <input
           id="booking-phone"
           type="tel"
@@ -177,7 +179,7 @@ export default function DetailsStep({
 
       <Field
         id="booking-email"
-        label={emailRequired ? 'Имэйл' : <>Имэйл <span className="font-normal text-muted-foreground">(заавал биш)</span></>}
+        label={emailRequired ? t('Имэйл') : <>{t('Имэйл')}{' '}<span className="font-normal text-muted-foreground">{t('(заавал биш)')}</span></>}
         error={shown.email}
       >
         <input
@@ -206,11 +208,8 @@ export default function DetailsStep({
           {shown.ebarimt && <p className="mt-1.5 text-sm text-rose-600">{shown.ebarimt}</p>}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          И-баримт: <b className="text-foreground">Хувь хүн</b> ·{' '}
-          <button type="button" onClick={() => setCompanyReceipt(true)} className="min-h-10 font-semibold text-primary cursor-pointer">
-            Байгууллагаар авах
-          </button>
+        <p className="text-sm text-muted-foreground">{t('И-баримт:')}{' '}<b className="text-foreground">{t('Хувь хүн')}</b> ·{' '}
+          <button type="button" onClick={() => setCompanyReceipt(true)} className="min-h-10 font-semibold text-primary cursor-pointer">{t('Байгууллагаар авах')}</button>
         </p>
       )}
 
@@ -223,9 +222,9 @@ export default function DetailsStep({
           className="w-full h-14 rounded-2xl bg-primary text-primary-foreground text-lg font-bold inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
         >
           {submitting ? (
-            <><Loader2 className="w-5 h-5 animate-spin" /> Түр хүлээнэ үү...</>
+            <><Loader2 className="w-5 h-5 animate-spin" />{' '}{t('Түр хүлээнэ үү...')}</>
           ) : (
-            <>{formatMoney(order.totalPrice)} · QPay-ээр төлөх</>
+            <>{formatMoney(order.totalPrice)}{' '}{t('· QPay-ээр төлөх')}</>
           )}
         </button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">

@@ -3,23 +3,25 @@ import { ArrowRight, ShoppingBag } from 'lucide-react';
 import Price from '@/components/shop/Price';
 import ProductPhoto from '@/components/shop/ProductPhoto';
 import { getShopSettings, listProducts } from '@/lib/shopService';
+import { getT } from '@/lib/getT';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'Бүтээгдэхүүн',
-  description: 'Aroma Beauty Clinic & Spa-ийн арьс арчилгааны бүтээгдэхүүн, онлайн дэлгүүр.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t('Бүтээгдэхүүн'), description: t('Aroma Beauty Clinic & Spa-ийн арьс арчилгааны бүтээгдэхүүн, онлайн дэлгүүр.') };
+}
 
 export default async function ShopPage() {
+  const t = await getT();
   const [[featured, ...rest], { deliveryEnabled }] = await Promise.all([listProducts(), getShopSettings()]);
 
   return (
     <div className="w-full">
       <header className="mx-auto max-w-6xl px-4 pt-12 pb-8 md:pt-16 md:pb-10">
-        <h1 className="text-4xl font-extrabold tracking-tight text-balance text-foreground md:text-5xl">Бүтээгдэхүүн</h1>
-        <p className="mt-3 max-w-xl text-lg text-pretty text-muted-foreground">
-          Манай мэргэжилтнүүдийн сонгосон арчилгааг гэртээ үргэлжлүүлээрэй. QPay-ээр төлж, {deliveryEnabled ? 'салоноос эсвэл хүргэлтээр аваарай.' : 'салон дээрээс аваарай.'}
+        <h1 className="text-4xl font-extrabold tracking-tight text-balance text-foreground md:text-5xl">{t('Бүтээгдэхүүн')}</h1>
+        <p className="mt-3 max-w-xl text-lg text-pretty text-muted-foreground">{t('Манай мэргэжилтнүүдийн сонгосон арчилгааг гэртээ үргэлжлүүлээрэй.')}{' '}
+          {deliveryEnabled ? t('QPay-ээр төлж, салоноос эсвэл хүргэлтээр аваарай.') : t('QPay-ээр төлж, салон дээрээс аваарай.')}
         </p>
       </header>
 
@@ -27,8 +29,8 @@ export default async function ShopPage() {
         {!featured ? (
           <div className="flex flex-col items-center rounded-3xl bg-muted px-6 py-20 text-center">
             <ShoppingBag className="mb-5 h-10 w-10 text-primary" />
-            <h2 className="text-2xl font-bold">Тун удахгүй</h2>
-            <p className="mt-2 max-w-md text-muted-foreground">Бүтээгдэхүүний талаар салон дээр эсвэл утсаар лавлана уу.</p>
+            <h2 className="text-2xl font-bold">{t('Тун удахгүй')}</h2>
+            <p className="mt-2 max-w-md text-muted-foreground">{t('Бүтээгдэхүүний талаар салон дээр эсвэл утсаар лавлана уу.')}</p>
           </div>
         ) : (
           <>
@@ -39,14 +41,14 @@ export default async function ShopPage() {
               <ProductPhoto product={featured} priority sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw" className="aspect-square md:aspect-auto md:min-h-[30rem]" />
               <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
                 {featured.brand && <p className="text-sm font-semibold tracking-[0.18em] text-primary">{featured.brand}</p>}
-                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-balance lg:text-4xl">{featured.name}</h2>
-                <p className="mt-3 text-pretty text-muted-foreground">{featured.tagline}</p>
+                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-balance lg:text-4xl">{t(featured.name)}</h2>
+                <p className="mt-3 text-pretty text-muted-foreground">{t(featured.tagline)}</p>
                 <div className="mt-6">
                   <Price product={featured} large />
-                  <p className="mt-1 text-sm text-muted-foreground">{featured.size}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(featured.size)}</p>
                 </div>
                 <span className="mt-8 inline-flex h-13 items-center justify-center gap-2 self-start rounded-full bg-primary px-8 font-bold text-primary-foreground max-sm:w-full">
-                  {!featured.available ? 'Дэлгэрэнгүй' : 'Худалдан авах'}
+                  {!featured.available ? t('Дэлгэрэнгүй') : t('Худалдан авах')}
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                 </span>
               </div>
@@ -62,7 +64,7 @@ export default async function ShopPage() {
                     >
                       <ProductPhoto product={p} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-square rounded-2xl" />
                       <p className="mt-4 text-xs font-semibold tracking-[0.14em] text-primary empty:hidden">{p.brand}</p>
-                      <h2 className="mt-1 mb-2 font-bold leading-snug text-pretty">{p.name}</h2>
+                      <h2 className="mt-1 mb-2 font-bold leading-snug text-pretty">{t(p.name)}</h2>
                       <div className="mt-auto"><Price product={p} /></div>
                     </Link>
                   </li>

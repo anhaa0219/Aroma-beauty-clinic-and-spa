@@ -1,7 +1,9 @@
 import ComingSoon from '@/components/layout/ComingSoon';
+import { getT } from '@/lib/getT';
 
-export const metadata = { title: 'Клиник' };
+export const generateMetadata = async () => ({ title: (await getT())('Клиник') });
 
-export default function ClinicPage() {
-  return <ComingSoon title="Клиник" />;
+export default async function ClinicPage() {
+  const t = await getT();
+  return <ComingSoon title={t('Клиник')} />;
 }

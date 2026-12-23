@@ -1,6 +1,9 @@
+'use client';
+
 import { Crown } from 'lucide-react';
 import { LOYALTY_RULES } from '@/lib/loyalty';
 import { formatMoney } from '@/lib/formatters';
+import { useT } from '@/components/LangProvider';
 
 const TOP = Math.max(...LOYALTY_RULES.map((r) => r.minSpend));
 const DAY_MS = 86_400_000;
@@ -10,10 +13,9 @@ const formatDay = (ms) => {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const shortMoney = (amount) => `${amount / 1_000_000} сая ₮`;
-
 // Spending bar from 0 to the top threshold, with a marker for every rule
 function SpendBar({ spend, dark }) {
+  const t = useT();
   const pct = Math.min(100, (spend / TOP) * 100);
   return (
     <div className="pt-6 pb-10">
@@ -39,8 +41,8 @@ function SpendBar({ spend, dark }) {
                 // Keep the last label inside the card
                 style={left === 100 ? { right: 0 } : { left: '50%', transform: 'translateX(-50%)' }}
               >
-                <span className="block">{shortMoney(r.minSpend)}</span>
-                <span className="block font-medium opacity-75">{r.months} сар</span>
+                <span className="block">{t('{0} сая ₮', r.minSpend / 1_000_000)}</span>
+                <span className="block font-medium opacity-75">{r.months}{' '}{t('сар')}</span>
               </span>
             </div>
           );
@@ -51,6 +53,7 @@ function SpendBar({ spend, dark }) {
 }
 
 export default function LoyaltyCard({ loyalty }) {
+  const t = useT();
   if (!loyalty) return null;
 
   if (loyalty.isMember) {
@@ -67,11 +70,10 @@ export default function LoyaltyCard({ loyalty }) {
               </p>
               <p className="text-5xl font-extrabold mt-2 tabular-nums">
                 {loyalty.daysLeft}
-                <span className="text-lg font-semibold opacity-80"> хоног үлдсэн</span>
+                <span className="text-lg font-semibold opacity-80">{' '}{t('хоног үлдсэн')}</span>
               </p>
               <p className="text-sm opacity-80 mt-1">
-                {formatDay(loyalty.since)} – {formatDay(loyalty.until)} ({loyalty.months} сар)
-              </p>
+                {formatDay(loyalty.since)} – {formatDay(loyalty.until)} ({loyalty.months}{' '}{t('сар)')}</p>
             </div>
             <Crown className="w-14 h-14 text-amber-300 drop-shadow-lg shrink-0" />
           </div>
@@ -85,7 +87,7 @@ export default function LoyaltyCard({ loyalty }) {
               <SpendBar spend={loyalty.cycleSpend} dark />
             </div>
           ) : (
-            <p className="text-sm opacity-90">Та хамгийн дээд түвшний Loyalty Member эрхтэй байна. Баярлалаа! ✨</p>
+            <p className="text-sm opacity-90">{t('Та хамгийн дээд түвшний Loyalty Member эрхтэй байна. Баярлалаа! ✨')}</p>
           )}
         </div>
       </div>
@@ -98,15 +100,12 @@ export default function LoyaltyCard({ loyalty }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            <Crown className="w-4 h-4 text-amber-500" /> Loyalty Member болох хүртэл
-          </p>
+            <Crown className="w-4 h-4 text-amber-500" />{' '}{t('Loyalty Member болох хүртэл')}</p>
           <p className="text-3xl md:text-4xl font-extrabold mt-2 text-foreground tabular-nums">
             {formatMoney(goal?.remaining)}
-            <span className="text-base font-semibold text-muted-foreground"> дутуу</span>
+            <span className="text-base font-semibold text-muted-foreground">{' '}{t('дутуу')}</span>
           </p>
-          <p className="text-sm text-muted-foreground mt-1">
-            Одоогоор {formatMoney(loyalty.cycleSpend)}-ийн үйлчилгээ захиалсан байна.
-          </p>
+          <p className="text-sm text-muted-foreground mt-1">{t('Одоогоор')}{' '}{formatMoney(loyalty.cycleSpend)}{t('-ийн үйлчилгээ захиалсан байна.')}</p>
         </div>
         <span className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
           <Crown className="w-7 h-7" />

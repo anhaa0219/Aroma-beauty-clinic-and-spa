@@ -6,12 +6,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import QpayPayment from '@/components/booking/QpayPayment';
 import OrderLines from '@/components/shop/OrderLines';
 import { storePaidOrder, useStoredOrder } from '@/lib/orderStorage';
+import { useT } from '@/components/LangProvider';
 
 const Skeleton = () => (
   <div className="mx-auto max-w-lg px-4 py-20"><div className="h-96 animate-pulse rounded-3xl bg-muted" /></div>
 );
 
 function PayContent() {
+  const t = useT();
   const router = useRouter();
   const orderId = useSearchParams().get('orderId') || '';
   const stored = useStoredOrder(orderId);
@@ -30,11 +32,9 @@ function PayContent() {
   if (!orderId || !token) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="text-2xl font-extrabold">Төлбөрийн мэдээлэл олдсонгүй</h1>
-        <p className="mt-2 mb-6 text-muted-foreground">Бараагаа дахин сонгоно уу.</p>
-        <Link href="/shop" className="inline-flex h-12 items-center rounded-full bg-primary px-7 font-bold text-primary-foreground">
-          Бүтээгдэхүүн үзэх
-        </Link>
+        <h1 className="text-2xl font-extrabold">{t('Төлбөрийн мэдээлэл олдсонгүй')}</h1>
+        <p className="mt-2 mb-6 text-muted-foreground">{t('Бараагаа дахин сонгоно уу.')}</p>
+        <Link href="/shop" className="inline-flex h-12 items-center rounded-full bg-primary px-7 font-bold text-primary-foreground">{t('Бүтээгдэхүүн үзэх')}</Link>
       </div>
     );
   }
@@ -47,11 +47,10 @@ function PayContent() {
         token={token}
         onPaid={onPaid}
         onRestart={() => router.push(productId ? `/shop/${productId}` : '/shop')}
-        holdText="Энэ хугацаанд төлбөрөө төлнө үү"
-        expiredText="15 минутын дотор төлбөр орж ирээгүй тул захиалга цуцлагдлаа. Дахин захиална уу."
+        holdText={t('Энэ хугацаанд төлбөрөө төлнө үү')}
+        expiredText={t('15 минутын дотор төлбөр орж ирээгүй тул захиалга цуцлагдлаа. Дахин захиална уу.')}
       />
-      <p className="mt-6 text-center text-xs text-muted-foreground">
-        Захиалгын дугаар: <span className="font-mono font-semibold text-foreground">{orderId}</span>
+      <p className="mt-6 text-center text-xs text-muted-foreground">{t('Захиалгын дугаар:')}{' '}<span className="font-mono font-semibold text-foreground">{orderId}</span>
       </p>
     </div>
   );

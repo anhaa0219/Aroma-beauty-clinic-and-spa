@@ -64,7 +64,7 @@ export async function POST(req) {
     }
     if (!items.length) return fail(400, 'Бараагаа сонгоно уу');
 
-    const ebarimt = await ebarimtChoice(body.ebarimt);
+    const ebarimt = ebarimtChoice(body.ebarimt);
     if (!ebarimt.ok) return fail(400, ebarimt.error);
 
     await connectToDatabase();
