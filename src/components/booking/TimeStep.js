@@ -145,7 +145,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
                 type="button"
                 onClick={() => pickDate(d)}
                 aria-pressed={d === date}
-                className={`shrink-0 w-[4.5rem] py-2.5 rounded-2xl border flex flex-col items-center transition-colors cursor-pointer ${
+                className={`shrink-0 min-w-[4.5rem] px-3 py-2.5 rounded-2xl border flex flex-col items-center transition-colors cursor-pointer ${
                   d === date ? 'bg-primary border-primary text-primary-foreground' : 'bg-card border-border hover:border-primary'
                 }`}
               >
