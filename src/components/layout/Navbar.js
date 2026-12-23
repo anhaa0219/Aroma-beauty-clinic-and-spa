@@ -97,7 +97,7 @@ function LangSwitch() {
         rememberLang(other);
         router.refresh();
       }}
-      className="inline-flex h-10 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border px-2.5 text-[15px] font-bold text-foreground/80 transition-colors hover:border-primary hover:text-primary"
+      className="inline-flex h-10 min-w-9 cursor-pointer items-center justify-center text-[13px] font-semibold text-muted-foreground transition-colors hover:text-primary"
     >
       {other === 'en' ? 'EN' : 'MN'}
     </button>
