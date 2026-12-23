@@ -22,8 +22,8 @@ export default function QpayPayment({
   token,
   onPaid,
   onRestart,
-  holdText = t('Энэ хугацаанд таны цагийг барьж байна'),
-  expiredText = t('15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.'),
+  holdText,
+  expiredText,
 }) {
   const t = useT();
   const [invoice, setInvoice] = useState(null);
@@ -126,7 +126,7 @@ export default function QpayPayment({
         </div>
         <h2 className="text-xl font-extrabold text-foreground">{t('Төлбөрийн хугацаа дууссан')}</h2>
         <p className="text-sm text-muted-foreground mt-2 mb-6">
-          {expiredText}
+          {expiredText || t('15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.')}
         </p>
         <button
           onClick={onRestart}
@@ -169,7 +169,7 @@ export default function QpayPayment({
         >
           <Timer className="w-4 h-4" /> {mmss(left)}
         </p>
-        <p className="text-xs text-white/70 mt-2">{holdText}</p>
+        <p className="text-xs text-white/70 mt-2">{holdText || t('Энэ хугацаанд таны цагийг барьж байна')}</p>
       </div>
 
       <div className="p-6 md:p-8">

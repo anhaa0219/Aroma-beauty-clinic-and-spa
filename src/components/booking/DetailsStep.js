@@ -51,8 +51,8 @@ export default function DetailsStep({
   extra, // more fields for the request body
   extraError, // element id of an invalid field among the children
   children, // (tried) => more form fields
-  emailHint = t('Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.'),
-  note = t('Төлбөр төлөх {0} минутын турш таны цагийг барина.', PAYMENT_HOLD_MINUTES),
+  emailHint,
+  note,
 }) {
   const t = useT();
   const router = useRouter();
@@ -195,7 +195,7 @@ export default function DetailsStep({
         />
         {!user && (
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {emailHint}
+            {emailHint || t('Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.')}
           </p>
         )}
       </Field>
@@ -229,7 +229,7 @@ export default function DetailsStep({
         </button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-          {note}
+          {note || t('Төлбөр төлөх {0} минутын турш таны цагийг барина.', PAYMENT_HOLD_MINUTES)}
         </p>
       </div>
     </form>
