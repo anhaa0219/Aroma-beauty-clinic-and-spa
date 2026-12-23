@@ -95,6 +95,9 @@ function SuccessContent() {
         </div>
         <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-primary">Захиалга баталгаажлаа!</h1>
         <p className="text-muted-foreground mt-2">Aroma Beauty Clinic & Spa-г сонгосон танд баярлалаа ✨</p>
+        {!booking.customerEmail && (
+          <p className="text-sm font-medium text-foreground mt-3">Энэ тасалбарын дэлгэцийн зургийг хадгалж аваарай.</p>
+        )}
       </div>
 
       {/* Ticket */}

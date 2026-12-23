@@ -42,7 +42,7 @@ function BookingItem({ booking }) {
         <p className={`font-bold tabular-nums ${counts ? 'text-foreground' : 'text-muted-foreground'}`}>
           {formatMoney(booking.price)}
         </p>
-        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${status.cls}`}>{status.label}</span>
+        <span className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${status.cls}`}>{status.label}</span>
       </div>
     </div>
   );

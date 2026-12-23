@@ -1,52 +1,77 @@
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
+import { ArrowRight, ShoppingBag } from 'lucide-react';
+import Price from '@/components/shop/Price';
+import ProductPhoto from '@/components/shop/ProductPhoto';
+import { getShopSettings, listProducts } from '@/lib/shopService';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Бүтээгдэхүүн',
   description: 'Aroma Beauty Clinic & Spa-ийн арьс арчилгааны бүтээгдэхүүн, онлайн дэлгүүр.',
 };
 
-// Add products here when they are ready: { id, name, price, image, description }
-const products = [];
+export default async function ShopPage() {
+  const [[featured, ...rest], { deliveryEnabled }] = await Promise.all([listProducts(), getShopSettings()]);
 
-export default function ShopPage() {
   return (
     <div className="w-full">
-      <section className="bg-secondary/30 border-b border-border py-16 px-4 text-center">
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-primary mb-3">Бүтээгдэхүүн</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Клиник, спагийн мэргэжилтнүүдийн сонгосон арьс арчилгааны бүтээгдэхүүнийг онлайнаар худалдан авна.
+      <header className="mx-auto max-w-6xl px-4 pt-12 pb-8 md:pt-16 md:pb-10">
+        <h1 className="text-4xl font-extrabold tracking-tight text-balance text-foreground md:text-5xl">Бүтээгдэхүүн</h1>
+        <p className="mt-3 max-w-xl text-lg text-pretty text-muted-foreground">
+          Манай мэргэжилтнүүдийн сонгосон арчилгааг гэртээ үргэлжлүүлээрэй. QPay-ээр төлж, {deliveryEnabled ? 'салоноос эсвэл хүргэлтээр аваарай.' : 'салон дээрээс аваарай.'}
         </p>
-      </section>
+      </header>
 
-      <section className="max-w-6xl mx-auto px-4 py-16">
-        {products.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-16">
-            <span className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
-              <ShoppingBag className="w-9 h-9" />
-            </span>
-            <h2 className="text-2xl font-bold mb-2">Тун удахгүй</h2>
-            <p className="text-muted-foreground max-w-md mb-8">
-              Онлайн дэлгүүр бэлтгэгдэж байна. Одоохондоо бүтээгдэхүүний талаар салон дээр эсвэл утсаар лавлана уу.
-            </p>
-            <Link href="/booking" className="h-12 px-8 rounded-full bg-primary text-primary-foreground font-bold inline-flex items-center">
-              Цаг захиалах
-            </Link>
+      <div className="mx-auto max-w-6xl px-4 pb-20">
+        {!featured ? (
+          <div className="flex flex-col items-center rounded-3xl bg-muted px-6 py-20 text-center">
+            <ShoppingBag className="mb-5 h-10 w-10 text-primary" />
+            <h2 className="text-2xl font-bold">Тун удахгүй</h2>
+            <p className="mt-2 max-w-md text-muted-foreground">Бүтээгдэхүүний талаар салон дээр эсвэл утсаар лавлана уу.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {products.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-border bg-card overflow-hidden">
-                <div className="aspect-square bg-muted" style={p.image ? { backgroundImage: `url(${p.image})`, backgroundSize: 'cover' } : undefined} />
-                <div className="p-4">
-                  <h3 className="font-bold leading-snug">{p.name}</h3>
-                  <p className="text-primary font-bold mt-2">₮{p.price.toLocaleString()}</p>
+          <>
+            <Link
+              href={`/shop/${featured.id}`}
+              className="group grid overflow-hidden rounded-3xl border border-border bg-card transition-shadow hover:shadow-xl hover:shadow-primary/10 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary md:grid-cols-2"
+            >
+              <ProductPhoto product={featured} priority sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw" className="aspect-square md:aspect-auto md:min-h-[30rem]" />
+              <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
+                {featured.brand && <p className="text-sm font-semibold tracking-[0.18em] text-primary">{featured.brand}</p>}
+                <h2 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-balance lg:text-4xl">{featured.name}</h2>
+                <p className="mt-3 text-pretty text-muted-foreground">{featured.tagline}</p>
+                <div className="mt-6">
+                  <Price product={featured} large />
+                  <p className="mt-1 text-sm text-muted-foreground">{featured.size}</p>
                 </div>
+                <span className="mt-8 inline-flex h-13 items-center justify-center gap-2 self-start rounded-full bg-primary px-8 font-bold text-primary-foreground max-sm:w-full">
+                  {!featured.available ? 'Дэлгэрэнгүй' : 'Худалдан авах'}
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                </span>
               </div>
-            ))}
-          </div>
+            </Link>
+
+            {rest.length > 0 && (
+              <ul className="mt-6 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+                {rest.map((p) => (
+                  <li key={p.id}>
+                    <Link
+                      href={`/shop/${p.id}`}
+                      className="group flex h-full flex-col rounded-2xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    >
+                      <ProductPhoto product={p} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-square rounded-2xl" />
+                      <p className="mt-4 text-xs font-semibold tracking-[0.14em] text-primary empty:hidden">{p.brand}</p>
+                      <h2 className="mt-1 mb-2 font-bold leading-snug text-pretty">{p.name}</h2>
+                      <div className="mt-auto"><Price product={p} /></div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
-      </section>
+      </div>
     </div>
   );
 }

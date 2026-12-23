@@ -1,4 +1,3 @@
-import { servicesList, clinicList } from '@/lib/data';
 
 // Salon working hours (see salonInfo.details.workingHours) and slot grid size
 export const OPEN_TIME = '09:00';
@@ -31,8 +30,8 @@ export const ALL_SLOTS = (() => {
   return slots;
 })();
 
-export const findService = (serviceId) =>
-  servicesList.find((s) => s.id === serviceId) || clinicList.find((s) => s.id === serviceId);
+// `services` everywhere below is the current treatment list (lib/serviceStore.js on the server)
+export const findService = (serviceId, services) => services.find((s) => s.id === serviceId);
 
 // Duration rounded up to the slot grid, so a 70 min treatment blocks 90 min
 export const blockedMinutes = (durationMinutes) =>
@@ -43,12 +42,12 @@ export const blockedMinutes = (durationMinutes) =>
  * Every treatment needs its own worker, so `quantity` = number of people/workers.
  * items: [{ serviceId, quantity }]  →  null when invalid or more than WORKER_COUNT people
  */
-export function normalizeItems(items) {
+export function normalizeItems(items, services) {
   if (!Array.isArray(items) || items.length === 0) return null;
   const merged = {};
   for (const { serviceId, quantity } of items) {
     const qty = Number(quantity);
-    if (!findService(serviceId) || !Number.isInteger(qty) || qty < 1) return null;
+    if (!findService(serviceId, services) || !Number.isInteger(qty) || qty < 1) return null;
     merged[serviceId] = (merged[serviceId] || 0) + qty;
   }
   const result = Object.entries(merged).map(([serviceId, quantity]) => ({ serviceId, quantity }));
@@ -59,18 +58,19 @@ export const countPeople = (items) => items.reduce((sum, i) => sum + i.quantity,
 
 // URL format: "trt-1:2,trt-5:1"
 export const serializeItems = (items) => items.map((i) => `${i.serviceId}:${i.quantity}`).join(',');
-export const parseItems = (text) =>
+export const parseItems = (text, services) =>
   normalizeItems(
     (text || '').split(',').filter(Boolean).map((part) => {
       const [serviceId, quantity = '1'] = part.split(':');
       return { serviceId, quantity: Number(quantity) };
-    })
+    }),
+    services
   );
 
-// Attach name/duration/price from our own data and summarise the whole order
-export function describeItems(items) {
+// Attach name/duration/price from the treatment list and summarise the whole order
+export function describeItems(items, services) {
   const lines = items.map(({ serviceId, quantity }) => {
-    const service = findService(serviceId);
+    const service = findService(serviceId, services);
     return {
       serviceId,
       serviceName: service.name,
@@ -99,8 +99,7 @@ const itemsLoadAt = (t, start, items) =>
 const bookingLoadAt = (t, booking) => {
   const start = toMinutes(booking.time);
   if (booking.items?.length) return itemsLoadAt(t, start, booking.items);
-  const duration = booking.durationMinutes || findService(booking.serviceId)?.durationMinutes;
-  return itemsLoadAt(t, start, [{ durationMinutes: duration, quantity: 1 }]);
+  return itemsLoadAt(t, start, [{ durationMinutes: booking.durationMinutes, quantity: 1 }]);
 };
 
 // Current date (YYYY-MM-DD) and minutes-since-midnight in the salon's timezone

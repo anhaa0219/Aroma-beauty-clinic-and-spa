@@ -1,10 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import Booking from '@/models/Booking';
 import { createBooking } from '@/lib/bookingService';
 import { SLOT_MINUTES } from '@/lib/schedule';
 import { staffList } from '@/lib/data';
-import { expireStaleHolds } from '@/lib/paymentService';
+import { expireStaleHolds, retryEbarimts } from '@/lib/paymentService';
 
 // The three states the admin works with
 const ADMIN_STATUSES = ['Pending', 'Completed', 'Cancelled'];
@@ -14,6 +14,7 @@ export async function GET() {
   try {
     await connectToDatabase();
     await expireStaleHolds().catch((e) => console.error('Expire holds error:', e));
+    after(() => retryEbarimts().catch((e) => console.error('eBarimt retry error:', e)));
     // All bookings, newest first. Online checkouts that were never paid (Expired) are left out.
     const bookings = await Booking.find({ status: { $ne: 'Expired' } })
       .select('-payment.qrText -payment.urls -ebarimt.qrData')

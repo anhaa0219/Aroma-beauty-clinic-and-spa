@@ -27,6 +27,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import AdminNav from '@/components/admin/AdminNav';
 import CapacityChart from '@/components/admin/CapacityChart';
 import NewBookingDrawer from '@/components/admin/NewBookingDrawer';
 import CompleteBookingModal from '@/components/admin/CompleteBookingModal';
@@ -71,7 +72,7 @@ const STATUS = {
 
 function StatCard({ icon: Icon, label, value, sub, accent }) {
   return (
-    <div className="bg-card border border-border rounded-2xl p-5 shadow-sm flex items-start gap-4">
+    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
       <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${accent}`}>
         <Icon className="w-5 h-5" />
       </span>
@@ -446,6 +447,7 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8 space-y-6">
+        <AdminNav />
         {/* Hero */}
         <div className="relative overflow-hidden rounded-3xl bg-primary text-primary-foreground p-6 md:p-8">
           <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-2xl" />

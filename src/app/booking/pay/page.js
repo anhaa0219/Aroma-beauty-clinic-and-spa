@@ -1,43 +1,35 @@
 'use client';
 
-import { Suspense, useCallback, useState } from 'react';
+import { Suspense, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Building2, Calendar, Clock } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import QpayPayment from '@/components/booking/QpayPayment';
 import { formatDateMn } from '@/lib/formatters';
+import { storePaidOrder, useStoredOrder } from '@/lib/orderStorage';
+import { serializeItems } from '@/lib/schedule';
 
-// Read what the checkout step stored for this order (token + booking summary)
-function readStored(orderId) {
-  try {
-    return {
-      token: sessionStorage.getItem(`aroma:pay:${orderId}`) || '',
-      booking: JSON.parse(sessionStorage.getItem(`aroma:booking:${orderId}`) || 'null'),
-    };
-  } catch {
-    return { token: '', booking: null };
-  }
-}
+const Skeleton = () => (
+  <div className="mx-auto max-w-lg px-4 py-20"><div className="h-96 animate-pulse rounded-3xl bg-muted" /></div>
+);
 
 function PayContent() {
   const router = useRouter();
   const orderId = useSearchParams().get('orderId') || '';
-  const [stored] = useState(() => (typeof window === 'undefined' ? { token: '', booking: null } : readStored(orderId)));
-  const { token, booking } = stored;
+  const stored = useStoredOrder(orderId);
+  const { token, order: booking } = stored || {};
+  // Hold ran out: keep the treatments, only the time has to be chosen again
+  const restartUrl = booking?.items?.length ? `/booking?items=${serializeItems(booking.items)}` : '/booking';
 
   const onPaid = useCallback(
     (paidBooking) => {
-      try {
-        sessionStorage.setItem(`aroma:booking:${orderId}`, JSON.stringify(paidBooking));
-        sessionStorage.removeItem(`aroma:pay:${orderId}`);
-      } catch {
-        /* private mode */
-      }
+      storePaidOrder(orderId, paidBooking);
       router.replace(`/booking/success?orderId=${encodeURIComponent(orderId)}`);
     },
     [orderId, router]
   );
 
+  if (!stored) return <Skeleton />;
   if (!orderId || !token) {
     return (
       <div className="max-w-xl mx-auto py-24 px-4 text-center">
@@ -73,7 +65,7 @@ function PayContent() {
           )}
         </div>
       )}
-      <QpayPayment orderId={orderId} token={token} onPaid={onPaid} onRestart={() => router.push('/booking')} />
+      <QpayPayment orderId={orderId} token={token} onPaid={onPaid} onRestart={() => router.push(restartUrl)} />
       <p className="text-center text-xs text-muted-foreground mt-6">
         Захиалгын дугаар: <span className="font-mono font-semibold text-foreground">{orderId}</span>
       </p>
@@ -86,7 +78,7 @@ export default function PayPage() {
     <div className="w-full flex flex-col min-h-screen">
       <Navbar />
       <main className="grow">
-        <Suspense fallback={<div className="max-w-lg mx-auto py-20 px-4"><div className="h-96 rounded-3xl bg-muted animate-pulse" /></div>}>
+        <Suspense fallback={<Skeleton />}>
           <PayContent />
         </Suspense>
       </main>

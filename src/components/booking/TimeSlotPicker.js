@@ -69,7 +69,7 @@ export default function TimeSlotPicker({ slots, selectedTime, onSelect, loading,
             </span>
           )}
         </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground">
           {LEGEND.map((l) => (
             <span key={l.label} className="inline-flex items-center gap-1.5">
               <span className={`w-3.5 h-3.5 rounded border ${l.cls}`} />
@@ -132,7 +132,7 @@ export default function TimeSlotPicker({ slots, selectedTime, onSelect, loading,
                     {isAvailable ? (
                       <WorkerDots free={slot.freeCount} tone={tone} />
                     ) : (
-                      <span className="text-[9px] font-semibold leading-none h-1.5 flex items-center">
+                      <span className="text-[11px] font-semibold leading-none h-1.5 flex items-center">
                         {ready && slot?.reason === 'full' ? 'Дүүрсэн' : ''}
                       </span>
                     )}

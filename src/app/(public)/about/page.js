@@ -1,6 +1,5 @@
 'use client';
 
-import { salonInfo } from "@/lib/data";
 import { useRouter } from 'next/navigation';
 
 export default function AboutPage() {
@@ -35,7 +34,7 @@ export default function AboutPage() {
         </div>
 
         <p>
-          Led by {salonInfo.owner.lastName} {salonInfo.owner.firstName}, our dedicated staff is here to provide a personalized experience tailored specifically to your needs.
+          Our dedicated staff is here to provide a personalized experience tailored specifically to your needs.
         </p>
       </div>
 

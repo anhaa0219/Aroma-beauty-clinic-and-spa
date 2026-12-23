@@ -22,7 +22,7 @@ const BookingWorkerSchema = new mongoose.Schema(
 );
 
 // Online payment through QPay (the amount is always the booking's own price)
-const BookingPaymentSchema = new mongoose.Schema(
+export const BookingPaymentSchema = new mongoose.Schema(
   {
     method: { type: String, default: 'qpay' },
     status: { type: String, enum: ['unpaid', 'paid'], default: 'unpaid' },
@@ -41,7 +41,7 @@ const BookingPaymentSchema = new mongoose.Schema(
 );
 
 // Tax receipt (eBarimt 3.0), issued through QPay once the payment is received
-const BookingEbarimtSchema = new mongoose.Schema(
+export const BookingEbarimtSchema = new mongoose.Schema(
   {
     type: { type: String, enum: ['CITIZEN', 'COMPANY'], default: 'CITIZEN' },
     register: { type: String }, // Company register number (COMPANY only)
@@ -51,6 +51,8 @@ const BookingEbarimtSchema = new mongoose.Schema(
     qrData: { type: String },
     lottery: { type: String },
     issuedAt: { type: Date },
+    triedAt: { type: Date }, // Last attempt to issue it, and how many there were (failed ones are retried)
+    attempts: { type: Number },
     error: { type: String },
   },
   { _id: false }

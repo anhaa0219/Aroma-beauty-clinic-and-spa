@@ -84,7 +84,7 @@ async function call(method, path, body) {
 
 /**
  * Create a QPay invoice. The amount always comes from our own booking record.
- * lines: [{ description, quantity, unitPrice }] — the treatments (must add up to amount)
+ * lines: [{ description, quantity, unitPrice, taxCode? }] — treatments or products (must add up to amount)
  * taxCustomer: company register for a company receipt (eBarimt 3.0)
  * Returns { invoiceId, qrText, shortUrl, urls: [{ name, description, logo, link }] }
  */
@@ -107,7 +107,7 @@ export async function createInvoice({ orderId, amount, description, callbackUrl,
         line_description: l.description.slice(0, 255),
         line_quantity: l.quantity,
         line_unit_price: l.unitPrice,
-        ...(tax.classificationCode && { classification_code: tax.classificationCode }),
+        ...((l.taxCode || tax.classificationCode) && { classification_code: l.taxCode || tax.classificationCode }),
       })),
     }),
   });
@@ -139,27 +139,31 @@ export async function cancelInvoice(invoiceId) {
 /**
  * Issue the eBarimt for a paid payment.
  * receiverType: 'CITIZEN' (receiver = phone) or 'COMPANY' (receiver = company register number)
+ * QPay registers the receipt with the tax authority. eBarimt must be activated for the merchant by QPay.
+ * mixedLines: the invoice lines carry their own classification codes (shop orders)
  * Returns { id, qrData, lottery }
  */
-export async function createEbarimt({ paymentId, receiverType, receiver }) {
+export async function createEbarimt({ paymentId, receiverType, receiver, mixedLines = false }) {
   const tax = ebarimtConfig();
   const data = await call('POST', '/ebarimt_v3/create', {
     payment_id: paymentId,
     ebarimt_receiver_type: receiverType,
     ebarimt_receiver: receiver || '',
     ...(tax && { district_code: tax.districtCode }),
-    ...(tax?.classificationCode && { classification_code: tax.classificationCode }),
+    ...(!mixedLines && tax?.classificationCode && { classification_code: tax.classificationCode }),
   });
   return { id: data.id, qrData: data.ebarimt_qr_data, lottery: data.ebarimt_lottery };
 }
 
 const getJson = async (url) => {
-  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
   if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
   return res.json();
 };
 
-// Two public registries of the tax authority; they may refuse requests from servers outside Mongolia
+// Two public registries of the tax authority. Both only answer inside Mongolia (checked from ~40 countries,
+// December 2026), so on Vercel the customer types the company name instead.
+let registryDownUntil = 0;
 const COMPANY_LOOKUPS = [
   async (register) => {
     const data = await getJson(`https://info.ebarimt.mn/rest/merchant/info?regno=${register}`);
@@ -178,16 +182,14 @@ const COMPANY_LOOKUPS = [
  * Returns { name } when found, null when it doesn't exist; throws when no registry can be reached.
  */
 export async function lookupCompany(register) {
-  let lastError;
-  for (const lookup of COMPANY_LOOKUPS) {
-    try {
-      return await lookup(register);
-    } catch (error) {
-      lastError = error;
-    }
+  if (Date.now() < registryDownUntil) throw new Error('Tax registry unreachable');
+  try {
+    return await Promise.any(COMPANY_LOOKUPS.map((lookup) => lookup(register)));
+  } catch (error) {
+    registryDownUntil = Date.now() + 10 * 60_000; // don't keep the next customers waiting for the same timeout
+    console.error('Company lookup unreachable:', error.errors?.map((e) => e.message).join('; '));
+    throw new Error('Tax registry unreachable');
   }
-  console.error('Company lookup unreachable:', lastError?.message);
-  throw new Error('Tax registry unreachable');
 }
 
 export const isValidCompanyRegister = (value) => typeof value === 'string' && /^\d{7}$/.test(value.trim());

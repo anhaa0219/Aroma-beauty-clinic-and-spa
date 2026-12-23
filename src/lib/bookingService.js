@@ -16,6 +16,7 @@ import {
   toTime,
 } from '@/lib/schedule';
 import { normalizeEmail, normalizePhone } from '@/lib/loyalty';
+import { listServices } from '@/lib/serviceStore';
 
 // Anti-abuse: one phone or email can hold at most this many upcoming active (unpaid) online bookings
 export const MAX_UPCOMING_PER_PHONE = 6;
@@ -44,10 +45,11 @@ const fail = (status, error) => ({ status, body: { success: false, error } });
  */
 export async function getAvailability({ date, itemsText, graceMinutes = 0 }) {
   if (!isValidDate(date)) return fail(400, 'A valid date (YYYY-MM-DD) is required');
-  const items = parseItems(itemsText);
+  const services = await listServices();
+  const items = parseItems(itemsText, services);
   if (!items) return fail(400, `Choose 1–${WORKER_COUNT} treatments`);
 
-  const order = describeItems(items);
+  const order = describeItems(items, services);
   await connectToDatabase();
   const bookings = await activeBookingsOn(date);
   const slots = computeSlots({ date, lines: order.lines, bookings, graceMinutes });
@@ -80,7 +82,6 @@ export async function createBooking({
   source = 'online',
   note,
   requirePhone = true,
-  requireEmail = false,
   graceMinutes = 0,
   awaitPayment = false, // online checkout: hold the slot while the customer pays with QPay
   ebarimt, // { type: 'CITIZEN' | 'COMPANY', register?, companyName? } — already validated by the caller
@@ -91,7 +92,7 @@ export async function createBooking({
   const phoneText = text(rawPhone);
   const emailText = text(rawEmail);
 
-  if (!customerName || (requirePhone && !phoneText) || (requireEmail && !emailText) || !items || !date || !time) {
+  if (!customerName || (requirePhone && !phoneText) || !items || !date || !time) {
     return fail(400, 'Missing required booking fields');
   }
   const customerPhone = phoneText ? normalizePhone(phoneText) : undefined;
@@ -104,11 +105,16 @@ export async function createBooking({
     return fail(400, 'Имэйл хаяг буруу байна');
   }
 
-  const validItems = normalizeItems(items);
+  const services = await listServices();
+  const validItems = normalizeItems(items, services);
   if (!validItems || !isValidDate(date) || !ALL_SLOTS.includes(time)) {
     return fail(400, `Invalid treatments (max ${WORKER_COUNT} people), date or time`);
   }
-  const order = describeItems(validItems);
+  const order = describeItems(validItems, services);
+  // Treatments without a fixed price can't be paid online
+  if (awaitPayment && order.lines.some((l) => !l.price)) {
+    return fail(400, 'Энэ үйлчилгээний үнийг салонтой утсаар холбогдож лавлана уу.');
+  }
 
   await connectToDatabase();
   await dropLegacyIndex();

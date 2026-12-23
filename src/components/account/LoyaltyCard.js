@@ -33,7 +33,7 @@ function SpendBar({ spend, dark }) {
                 }`}
               />
               <span
-                className={`absolute top-6 whitespace-nowrap text-[10px] leading-tight font-bold text-center ${
+                className={`absolute top-6 whitespace-nowrap text-[12px] leading-tight font-bold text-center ${
                   dark ? 'text-white/80' : 'text-muted-foreground'
                 }`}
                 // Keep the last label inside the card

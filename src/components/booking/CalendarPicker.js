@@ -69,7 +69,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
         {WEEKDAYS.map((d, i) => (
           <div
             key={d}
-            className={`text-center text-[11px] font-bold py-1 ${i >= 5 ? 'text-rose-400' : 'text-muted-foreground'}`}
+            className={`text-center text-[13px] font-bold py-1 ${i >= 5 ? 'text-rose-400' : 'text-muted-foreground'}`}
           >
             {d}
           </div>
@@ -111,7 +111,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
               {isToday && !isSelected && <span className="absolute bottom-1 w-1 h-1 rounded-full bg-primary" />}
               {count > 0 && (
                 <span
-                  className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-extrabold flex items-center justify-center ${
+                  className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[11px] font-extrabold flex items-center justify-center ${
                     isSelected ? 'bg-white text-primary' : 'bg-amber-400 text-white'
                   }`}
                 >

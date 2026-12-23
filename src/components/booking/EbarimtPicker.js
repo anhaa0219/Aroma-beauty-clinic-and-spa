@@ -5,7 +5,8 @@ import { Building2, CheckCircle2, Loader2, Receipt, User } from 'lucide-react';
 
 /**
  * eBarimt receiver choice: individual (Хувь хүн) or company (Байгууллага).
- * For a company the 7-digit register is checked against the tax registry and its name shown.
+ * For a company the 7-digit register is checked against the tax registry and its name shown;
+ * when the registry can't be reached the customer can type the name.
  * onChange({ type: 'CITIZEN' }) | ({ type: 'COMPANY', register, companyName }) | null while incomplete
  */
 export default function EbarimtPicker({ onChange }) {
@@ -13,6 +14,7 @@ export default function EbarimtPicker({ onChange }) {
   const [register, setRegister] = useState('');
   // { register, name } | { register, error } for the last looked-up number
   const [lookup, setLookup] = useState(null);
+  const [typedName, setTypedName] = useState('');
 
   const clean = register.replace(/\D/g, '').slice(0, 7);
   const ready = clean.length === 7;
@@ -47,7 +49,7 @@ export default function EbarimtPicker({ onChange }) {
     type === 'CITIZEN'
       ? 'CITIZEN'
       : result && !result.error
-        ? `COMPANY:${clean}:${result.name || ''}`
+        ? `COMPANY:${clean}:${result.name || typedName.trim()}`
         : '';
   useEffect(() => {
     if (!value) onChange(null);
@@ -106,9 +108,23 @@ export default function EbarimtPicker({ onChange }) {
               </span>
             )}
             {result && !result.error && !result.name && (
-              <span className="flex items-center gap-2 font-semibold text-emerald-700">
-                <CheckCircle2 className="w-4 h-4" /> Регистр {result.register} — и-баримт энэ дугаар дээр гарна
-              </span>
+              <div>
+                <label htmlFor="ebarimt-company" className="block font-bold mb-2 text-foreground">
+                  Байгууллагын нэр <span className="font-normal text-muted-foreground">(заавал биш)</span>
+                </label>
+                <input
+                  id="ebarimt-company"
+                  type="text"
+                  maxLength={120}
+                  autoComplete="organization"
+                  value={typedName}
+                  onChange={(e) => setTypedName(e.target.value)}
+                  className="w-full border border-border rounded-md p-3 bg-background text-foreground focus:ring-2 focus:ring-primary outline-none"
+                />
+                <p className="mt-2 text-muted-foreground">
+                  И-баримт <b className="text-foreground">{result.register}</b> регистр дээр гарна. Дугаараа зөв эсэхийг шалгаарай.
+                </p>
+              </div>
             )}
             {result?.error && <span className="text-rose-600 font-medium">{result.error}</span>}
           </div>

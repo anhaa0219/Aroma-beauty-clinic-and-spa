@@ -16,7 +16,14 @@ const mmss = (ms) => {
  * QPay checkout for one booking: QR to scan, bank-app buttons (phones), countdown for the slot hold,
  * and automatic payment detection. Calls onPaid(booking) / shows "expired" when the hold runs out.
  */
-export default function QpayPayment({ orderId, token, onPaid, onRestart }) {
+export default function QpayPayment({
+  orderId,
+  token,
+  onPaid,
+  onRestart,
+  holdText = 'Энэ хугацаанд таны цагийг барьж байна',
+  expiredText = '15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.',
+}) {
   const [invoice, setInvoice] = useState(null);
   const [qrImage, setQrImage] = useState('');
   const [error, setError] = useState('');
@@ -117,7 +124,7 @@ export default function QpayPayment({ orderId, token, onPaid, onRestart }) {
         </div>
         <h2 className="text-xl font-extrabold text-foreground">Төлбөрийн хугацаа дууссан</h2>
         <p className="text-sm text-muted-foreground mt-2 mb-6">
-          15 минутын дотор төлбөр орж ирээгүй тул цагийг чөлөөллөө. Дахин цаг сонгоно уу.
+          {expiredText}
         </p>
         <button
           onClick={onRestart}
@@ -162,7 +169,7 @@ export default function QpayPayment({ orderId, token, onPaid, onRestart }) {
         >
           <Timer className="w-4 h-4" /> {mmss(left)}
         </p>
-        <p className="text-xs text-white/70 mt-2">Энэ хугацаанд таны цагийг барьж байна</p>
+        <p className="text-xs text-white/70 mt-2">{holdText}</p>
       </div>
 
       <div className="p-6 md:p-8">
@@ -247,7 +254,7 @@ function BankGrid({ banks }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.logo} alt="" className="w-12 h-12 rounded-xl object-cover shadow-sm border border-border bg-white" />
-          <span className="text-[10px] leading-tight text-center text-muted-foreground line-clamp-2">
+          <span className="text-[12px] leading-tight text-center text-muted-foreground line-clamp-2">
             {b.description || b.name}
           </span>
         </a>

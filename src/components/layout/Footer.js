@@ -8,7 +8,6 @@ const QUICK_LINKS = [
   { name: 'Үйлчилгээ', path: '/services' },
   { name: 'SoCheck', path: '/socheck' },
   { name: 'Клиник', path: '/clinic' },
-  { name: 'Мэргэжилтнүүд', path: '/staff' },
   { name: 'Бүтээгдэхүүн', path: '/shop' },
   { name: 'Бидний тухай', path: '/about' },
   { name: 'Холбоо барих', path: '/contact' },
@@ -22,7 +21,7 @@ const ACCOUNT_LINKS = [
 
 function ColumnTitle({ children }) {
   return (
-    <h4 className="flex items-center gap-2 text-[11px] font-bold tracking-[0.25em] uppercase text-amber-300 mb-5">
+    <h4 className="flex items-center gap-2 text-[13px] font-bold tracking-[0.25em] uppercase text-amber-300 mb-5">
       <span className="w-4 h-px bg-amber-300/70" />
       {children}
     </h4>
@@ -42,7 +41,7 @@ function FooterLink({ href, children }) {
 }
 
 export default function Footer() {
-  const { details, owner } = salonInfo;
+  const { details } = salonInfo;
   const telHref = `tel:${details.bookingPhone.replace(/\D/g, '')}`;
 
   return (
@@ -149,20 +148,20 @@ export default function Footer() {
                     <Clock className="w-4 h-4 text-amber-300" />
                   </span>
                   <span className="text-sm leading-tight">
-                    <span className="block text-[11px] text-white/50">Өдөр бүр</span>
+                    <span className="block text-[13px] text-white/50">Өдөр бүр</span>
                     <span className="font-semibold tabular-nums">{details.workingHours}</span>
                   </span>
                 </div>
               </li>
               <li>
                 <a
-                  href={`mailto:${owner.email}`}
+                  href={`mailto:${details.email}`}
                   className="flex items-center gap-3 rounded-2xl bg-white/[0.05] border border-white/10 p-3 hover:bg-white/10 transition-colors"
                 >
                   <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4 text-amber-300" />
                   </span>
-                  <span className="text-sm text-white/80 truncate">{owner.email}</span>
+                  <span className="text-sm text-white/80 truncate">{details.email}</span>
                 </a>
               </li>
             </ul>

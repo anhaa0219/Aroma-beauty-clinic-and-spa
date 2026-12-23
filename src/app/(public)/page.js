@@ -1,5 +1,9 @@
 import Link from 'next/link';
-import { salonInfo, servicesList } from "@/lib/data";
+import { Suspense } from 'react';
+import { salonInfo } from "@/lib/data";
+import { getCachedServices } from '@/lib/serviceStore';
+
+export const dynamic = 'force-dynamic';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -11,9 +15,28 @@ const jsonLd = {
   openingHours: 'Mo-Su 09:00-20:00',
 };
 
-export default function HomePage() {
-  const featuredServices = servicesList.slice(0, 3);
+async function FeaturedServices() {
+  // The rest of the home page must work even if the database doesn't answer
+  const services = await getCachedServices().catch(() => []);
+  return services.slice(0, 3).map((service) => (
+      <div key={service.id} className="bg-card border border-border rounded-2xl p-8 shadow-sm hover:shadow-md transition-all flex flex-col group">
+        <h4 className="text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors">{service.name}</h4>
+        <p className="text-sm text-muted-foreground mb-8 grow">⏱ {service.durationMinutes} минут</p>
+        <div className="flex flex-wrap justify-between items-center gap-3 border-t border-border pt-6 mt-auto">
+          <span className="font-bold text-primary text-lg">
+            {service.price ? `₮${service.price.toLocaleString()}` : 'Үнэ лавлах'}
+          </span>
+          <Link href={`/booking?serviceId=${service.id}`} 
+            className="text-sm bg-primary/10 text-primary px-6 py-2 rounded-full font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+          >
+            Захиалах
+          </Link>
+        </div>
+      </div>
+  ));
+}
 
+export default function HomePage() {
   return (
     <div className="flex flex-col w-full font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -121,22 +144,9 @@ export default function HomePage() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredServices.map(service => (
-              <div key={service.id} className="bg-card border border-border rounded-2xl p-8 shadow-sm hover:shadow-md transition-all flex flex-col group">
-                <h4 className="text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors">{service.name}</h4>
-                <p className="text-sm text-muted-foreground mb-8 grow">⏱ {service.durationMinutes} минут</p>
-                <div className="flex justify-between items-center border-t border-border pt-6 mt-auto">
-                  <span className="font-bold text-primary text-lg">
-                    {service.price ? `₮${service.price.toLocaleString()}` : 'Үнэ лавлах'}
-                  </span>
-                  <Link href={`/booking?serviceId=${service.id}`} 
-                    className="text-sm bg-primary/10 text-primary px-6 py-2 rounded-full font-bold hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
-                  >
-                    Захиалах
-                  </Link>
-                </div>
-              </div>
-            ))}
+            <Suspense fallback={null}>
+              <FeaturedServices />
+            </Suspense>
           </div>
           
           <Link href={'/services'} 

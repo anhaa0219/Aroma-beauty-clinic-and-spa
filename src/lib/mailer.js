@@ -1,3 +1,5 @@
+import { salonInfo } from '@/lib/data';
+
 // Sends email through Resend's HTTP API (https://resend.com — free tier is plenty for a salon).
 // Configure in .env (and in Vercel):
 //   RESEND_API_KEY = re_xxxxxxxx
@@ -5,12 +7,13 @@
 // Without RESEND_API_KEY the email is printed to the server console (development only).
 export const isMailConfigured = () => !!process.env.RESEND_API_KEY;
 
-export async function sendEmail({ to, subject, text, html }) {
+// attachments: [{ filename, content (base64), content_id? }] — an image with a content_id shows in the html as cid:<id>
+export async function sendEmail({ to, subject, text, html, attachments }) {
   if (!isMailConfigured()) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('Email provider is not configured (RESEND_API_KEY)');
     }
-    console.log(`\n📧 [DEV EMAIL] to ${to} — ${subject}\n${text}\n`);
+    console.log(`\n📧 [DEV EMAIL] to ${to} — ${subject}\n${text}\n${attachments?.length ? `[хавсралт: ${attachments.map((a) => a.filename).join(', ')}]\n` : ''}`);
     return;
   }
 
@@ -23,9 +26,11 @@ export async function sendEmail({ to, subject, text, html }) {
     body: JSON.stringify({
       from: process.env.MAIL_FROM || 'Aroma Spa <onboarding@resend.dev>',
       to: [to],
+      reply_to: salonInfo.details.email, // the sender address is no-reply
       subject,
       text,
       html,
+      ...(attachments?.length && { attachments }),
     }),
   });
   if (!res.ok) {

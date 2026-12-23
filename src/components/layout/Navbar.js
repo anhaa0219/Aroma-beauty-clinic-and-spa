@@ -26,7 +26,7 @@ function AccountLink({ customer, onClick, className = '' }) {
       <Link
         href="/login"
         onClick={onClick}
-        className={`h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full text-sm font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
+        className={`h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
       >
         <UserRound className="w-4 h-4" /> Нэвтрэх
       </Link>
@@ -56,7 +56,7 @@ function AccountLink({ customer, onClick, className = '' }) {
           <span className="block text-[10px] font-medium opacity-75 mt-0.5">{loyalty.daysLeft} хоног үлдсэн</span>
         </span>
       ) : (
-        <span className="truncate max-w-36">{user.name || 'Миний бүртгэл'}</span>
+        <span className="truncate max-w-20 2xl:max-w-36">{user.name || 'Миний бүртгэл'}</span>
       )}
     </Link>
   );
@@ -67,7 +67,7 @@ function BookNowButton({ onClick, className = '' }) {
     <Link
       href="/booking"
       onClick={onClick}
-      className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-5 rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
+      className={`group relative overflow-hidden h-10 inline-flex items-center justify-center gap-2 px-5 rounded-full bg-primary text-primary-foreground text-[15px] font-bold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all whitespace-nowrap ${className}`}
     >
       <span className="relative z-10">Цаг захиалах</span>
       <ArrowRight className="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -87,7 +87,7 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
-      <div className="max-w-7xl mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
+      <div className="max-w-[90rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
           <Image src="/logo-mark.png" alt="" width={408} height={380} priority className="h-11 md:h-14 w-auto" />
@@ -103,7 +103,7 @@ export default function Navbar() {
             <Link
               key={link.path}
               href={link.path}
-              className={`h-10 inline-flex items-center px-3 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`h-10 inline-flex items-center px-1.5 2xl:px-3 rounded-full text-[15px] 2xl:text-base font-medium whitespace-nowrap transition-colors ${
                 isActive(link.path)
                   ? 'bg-primary/10 text-primary font-semibold'
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'

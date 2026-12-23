@@ -1,9 +1,17 @@
-// Server-only: QPay payment flow for online bookings
+// Server-only: QPay payment flow for online bookings and shop orders (orderId PRD-...)
 //   booking (AwaitingPayment, slot held) → invoice → customer pays → Pending + paid → eBarimt issued
+import { after } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
+import { sendBookingPaidEmails, sendEbarimtEmail, sendProductOrderPaidEmails } from '@/lib/bookingEmails';
 import Booking from '@/models/Booking';
+import ProductOrder from '@/models/ProductOrder';
 import { cancelInvoice, createEbarimt, createInvoice, findPaidPayment, isQpaySandbox } from '@/lib/qpay';
 import { paymentToken, safeEqual } from '@/lib/session';
+import { takeFromStock } from '@/lib/shopService';
+
+// Shop orders share the payment fields and statuses of bookings
+const isShopOrder = (orderId) => orderId.startsWith('PRD-');
+const modelFor = (orderId) => (isShopOrder(orderId) ? ProductOrder : Booking);
 
 const fail = (status, error) => ({ status, body: { success: false, error } });
 
@@ -15,6 +23,8 @@ export const publicBooking = (b) => ({
   items: b.items,
   people: b.people,
   serviceName: b.serviceName,
+  summary: b.summary,
+  delivery: b.delivery,
   date: b.date,
   time: b.time,
   endTime: b.endTime,
@@ -52,7 +62,7 @@ function callbackUrl(orderId) {
 export async function getOrCreateInvoice({ orderId, token }) {
   if (!validToken(orderId, token)) return fail(404, 'Захиалга олдсонгүй');
   await connectToDatabase();
-  let booking = await Booking.findOne({ orderId }).lean();
+  let booking = await modelFor(orderId).findOne({ orderId }).lean();
   if (!booking?.payment) return fail(404, 'Захиалга олдсонгүй');
 
   if (booking.payment.status === 'paid') return { status: 200, body: { success: true, paid: true, booking: publicBooking(booking) } };
@@ -64,13 +74,16 @@ export async function getOrCreateInvoice({ orderId, token }) {
     const invoice = await createInvoice({
       orderId,
       amount: booking.price,
-      description: `Aroma Spa ${orderId}: ${booking.serviceName}`,
+      description: `Aroma Spa ${orderId}: ${booking.summary || booking.serviceName}`,
       callbackUrl: callbackUrl(orderId),
-      lines: (booking.items || []).map((l) => ({ description: l.serviceName, quantity: l.quantity, unitPrice: l.price })),
+      lines: [
+        ...(booking.items || []).map((l) => ({ description: l.name || l.serviceName, quantity: l.quantity, unitPrice: l.price, taxCode: l.taxCode })),
+        ...(booking.delivery?.fee ? [{ description: 'Хүргэлт', quantity: 1, unitPrice: booking.delivery.fee }] : []),
+      ],
       taxCustomer: booking.ebarimt?.type === 'COMPANY' ? booking.ebarimt.register : undefined,
     });
     // Only the first request stores its invoice; a parallel duplicate is cancelled
-    booking = await Booking.findOneAndUpdate(
+    booking = await modelFor(orderId).findOneAndUpdate(
       { orderId, 'payment.invoiceId': { $exists: false } },
       {
         $set: {
@@ -84,7 +97,7 @@ export async function getOrCreateInvoice({ orderId, token }) {
     ).lean();
     if (!booking) {
       cancelInvoice(invoice.invoiceId).catch(() => {});
-      booking = await Booking.findOne({ orderId }).lean();
+      booking = await modelFor(orderId).findOne({ orderId }).lean();
     }
   }
 
@@ -114,7 +127,7 @@ const SAFETY_CHECK_GAP_MS = 30_000;
 // Claims the right to call QPay now (atomic, so parallel requests don't all hit QPay)
 async function claimQpayCheck(orderId, gapMs) {
   const now = new Date();
-  const claimed = await Booking.updateOne(
+  const claimed = await modelFor(orderId).updateOne(
     {
       orderId,
       $or: [{ 'payment.checkedAt': { $exists: false } }, { 'payment.checkedAt': { $lte: new Date(now - gapMs) } }],
@@ -131,7 +144,7 @@ async function claimQpayCheck(orderId, gapMs) {
 export async function settlePayment({ orderId, token, simulate = false, source = 'callback' }) {
   if (!validToken(orderId, token)) return fail(404, 'Захиалга олдсонгүй');
   await connectToDatabase();
-  let booking = await Booking.findOne({ orderId }).lean();
+  let booking = await modelFor(orderId).findOne({ orderId }).lean();
   if (!booking?.payment) return fail(404, 'Захиалга олдсонгүй');
 
   if (booking.payment.status !== 'paid' && booking.payment.invoiceId) {
@@ -151,7 +164,7 @@ export async function settlePayment({ orderId, token, simulate = false, source =
     if (paid && paid.amount >= booking.price) {
       const late = new Date(booking.holdUntil) <= new Date();
       // Atomic: only one of (polling, callback) flips it to paid
-      const updated = await Booking.findOneAndUpdate(
+      const updated = await modelFor(orderId).findOneAndUpdate(
         { orderId, 'payment.status': 'unpaid' },
         {
           $set: {
@@ -163,18 +176,26 @@ export async function settlePayment({ orderId, token, simulate = false, source =
             'payment.paidAt': paid.paidAt ? new Date(paid.paidAt) : new Date(),
             ...(late && { 'payment.paidLate': true }),
             ...(paid.simulated && { 'payment.simulated': true }),
+            // Claimed together with the payment, so the confirmation email can carry the receipt
+            ...(booking.ebarimt && !paid.simulated && { 'ebarimt.status': 'issuing', 'ebarimt.triedAt': new Date() }),
           },
           $unset: { holdUntil: 1 },
         },
         { returnDocument: 'after' }
       ).lean();
-      if (updated) booking = updated;
-      else booking = await Booking.findOne({ orderId }).lean();
+      if (updated) {
+        booking = updated;
+        if (isShopOrder(orderId)) await takeFromStock(updated).catch((e) => console.error('Stock update error:', orderId, e));
+        if (booking.ebarimt?.status === 'issuing') booking = await requestEbarimt(booking);
+        const settled = booking;
+        // Once per order, without delaying the customer
+        after(() => (isShopOrder(orderId) ? sendProductOrderPaidEmails : sendBookingPaidEmails)(settled));
+      }
+      else booking = await modelFor(orderId).findOne({ orderId }).lean();
     }
   }
 
   if (booking.payment.status === 'paid') {
-    booking = await issueEbarimt(booking);
     return { status: 200, body: { success: true, paid: true, booking: publicBooking(booking) } };
   }
 
@@ -188,51 +209,65 @@ export async function settlePayment({ orderId, token, simulate = false, source =
   };
 }
 
-// Issue the tax receipt once per paid booking (retried on the next check if QPay failed)
-async function issueEbarimt(booking) {
-  const e = booking.ebarimt;
-  if (!e || e.status === 'issued' || e.status === 'issuing') return booking;
-  if (booking.payment.simulated) return booking; // sandbox test payments have no real transaction
-
-  const claimed = await Booking.findOneAndUpdate(
-    { orderId: booking.orderId, 'ebarimt.status': { $in: ['pending', 'failed'] } },
-    { $set: { 'ebarimt.status': 'issuing' } },
-    { returnDocument: 'after' }
-  ).lean();
-  if (!claimed) return booking;
-
+// Asks QPay for the tax receipt of a paid order whose ebarimt.status we just set to 'issuing'
+async function requestEbarimt(booking) {
+  const { orderId, ebarimt: e } = booking;
+  let update;
   try {
     const receipt = await createEbarimt({
       paymentId: booking.payment.paymentId,
       receiverType: e.type,
       receiver: e.type === 'COMPANY' ? e.register : booking.customerPhone,
+      mixedLines: isShopOrder(orderId),
     });
-    return await Booking.findOneAndUpdate(
-      { orderId: booking.orderId },
-      {
-        $set: {
-          'ebarimt.status': 'issued',
-          'ebarimt.receiptId': receipt.id,
-          'ebarimt.qrData': receipt.qrData,
-          'ebarimt.lottery': receipt.lottery,
-          'ebarimt.issuedAt': new Date(),
-        },
-        $unset: { 'ebarimt.error': 1 },
+    update = {
+      $set: {
+        'ebarimt.status': 'issued',
+        'ebarimt.receiptId': receipt.id,
+        'ebarimt.qrData': receipt.qrData,
+        'ebarimt.lottery': receipt.lottery,
+        'ebarimt.issuedAt': new Date(),
       },
-      { returnDocument: 'after' }
-    ).lean();
+      $unset: { 'ebarimt.error': 1 },
+    };
   } catch (error) {
-    console.error('eBarimt error:', error);
-    return await Booking.findOneAndUpdate(
-      { orderId: booking.orderId },
-      { $set: { 'ebarimt.status': 'failed', 'ebarimt.error': String(error.message).slice(0, 300) } },
-      { returnDocument: 'after' }
-    ).lean();
+    console.error('eBarimt error:', orderId, error);
+    update = { $set: { 'ebarimt.status': 'failed', 'ebarimt.error': String(error.message).slice(0, 300) } };
+  }
+  update.$inc = { 'ebarimt.attempts': 1 };
+  return modelFor(orderId).findOneAndUpdate({ orderId }, update, { returnDocument: 'after' }).lean();
+}
+
+const EBARIMT_RETRY_GAP_MS = 10 * 60_000;
+const EBARIMT_MAX_ATTEMPTS = 20;
+
+// Receipts QPay couldn't issue at payment time are tried again (called while the admin has a page open);
+// the customer gets the receipt by email as soon as one succeeds.
+export async function retryEbarimts() {
+  await connectToDatabase();
+  const due = () => ({
+    'payment.status': 'paid',
+    'payment.simulated': { $ne: true },
+    'ebarimt.status': { $in: ['pending', 'issuing', 'failed'] },
+    'ebarimt.attempts': { $not: { $gte: EBARIMT_MAX_ATTEMPTS } },
+    'ebarimt.triedAt': { $not: { $gt: new Date(Date.now() - EBARIMT_RETRY_GAP_MS) } },
+  });
+  for (const Model of [Booking, ProductOrder]) {
+    for (let n = 0; n < 5; n++) {
+      const order = await Model.findOneAndUpdate(
+        due(),
+        { $set: { 'ebarimt.status': 'issuing', 'ebarimt.triedAt': new Date() } },
+        { returnDocument: 'after' }
+      ).lean();
+      if (!order) break;
+      const result = await requestEbarimt(order);
+      if (result.ebarimt.status === 'issued') await sendEbarimtEmail(result);
+    }
   }
 }
 
 async function expireBooking(booking) {
-  const expired = await Booking.findOneAndUpdate(
+  const expired = await modelFor(booking.orderId).findOneAndUpdate(
     { orderId: booking.orderId, status: 'AwaitingPayment', 'payment.status': 'unpaid' },
     { $set: { status: 'Expired' } },
     { returnDocument: 'after' }
@@ -244,10 +279,12 @@ async function expireBooking(booking) {
 // Tidy up holds whose time ran out (they already stopped occupying workers at holdUntil)
 export async function expireStaleHolds() {
   await connectToDatabase();
-  const stale = await Booking.find({ status: 'AwaitingPayment', holdUntil: { $lte: new Date() } })
-    .select('orderId payment holdUntil status')
-    .limit(50)
-    .lean();
+  const findStale = (Model) =>
+    Model.find({ status: 'AwaitingPayment', holdUntil: { $lte: new Date() } })
+      .select('orderId payment holdUntil status')
+      .limit(50)
+      .lean();
+  const stale = (await Promise.all([findStale(Booking), findStale(ProductOrder)])).flat();
   for (const b of stale) {
     // Last look at QPay first: a payment may have arrived without its callback
     try {

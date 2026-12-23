@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { Crown, Footprints, Link2, Phone, Search, UserCheck, X, Zap } from 'lucide-react';
-import { servicesList, clinicList } from '@/lib/data';
 import CalendarPicker from '@/components/booking/CalendarPicker';
 import TimeSlotPicker from '@/components/booking/TimeSlotPicker';
 import { BOOKING_WINDOW_DAYS, WORKER_COUNT, describeItems, serializeItems } from '@/lib/schedule';
 import { formatDateMn, formatMoney } from '@/lib/formatters';
 import { normalizeEmail, normalizePhone } from '@/lib/loyalty';
+import { isClinicCategory } from '@/lib/serviceCategories';
 
-const ALL_SERVICES = [...servicesList, ...clinicList.map((s) => ({ ...s, category: 'Clinic' }))];
 const CATEGORIES = [
   { key: 'all', label: 'Бүгд' },
   { key: 'Body Spa', label: 'Биеийн спа' },
@@ -64,10 +63,11 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [services, setServices] = useState([]);
 
   const items = Object.entries(quantities).map(([serviceId, quantity]) => ({ serviceId, quantity }));
   const itemsParam = items.length ? serializeItems(items) : '';
-  const order = items.length ? describeItems(items) : null;
+  const order = items.length ? describeItems(items, services) : null;
   const people = order?.people || 0;
   const selectedSlot = slots?.find((s) => s.time === time);
   const normalizedPhone = normalizePhone(customerPhone);
@@ -81,6 +81,18 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
   // The booking is linked to this email → it shows in that customer's history and Loyalty Member
   const linkedEmail = match && linkAccount ? match.email : normalizedEmail;
   const knownMember = linkedEmail ? loyaltyByEmail[linkedEmail] : null;
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const data = await (await fetch('/api/admin/services')).json();
+        if (!data.success) throw new Error(data.error);
+        setServices(data.data);
+      } catch {
+        setError('Үйлчилгээний жагсаалт ачаалж чадсангүй. Цонхоо хаагаад дахин нээнэ үү.');
+      }
+    })();
+  }, []);
 
   // Close on Escape
   useEffect(() => {
@@ -143,9 +155,9 @@ export default function NewBookingDrawer({ today, presetDate, presetTime, loyalt
     if (first) setTime(first.time);
   };
 
-  const visibleServices = ALL_SERVICES.filter(
+  const visibleServices = services.filter(
     (s) =>
-      (category === 'all' || s.category === category) &&
+      (category === 'all' || s.category === category || (category === 'Clinic' && isClinicCategory(s.category))) &&
       s.name.toLowerCase().includes(search.trim().toLowerCase())
   );
 
