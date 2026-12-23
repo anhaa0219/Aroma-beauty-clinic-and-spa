@@ -1,7 +1,7 @@
-import ServiceMenu from '@/components/services/ServiceMenu';
+import ComingSoon from '@/components/layout/ComingSoon';
 
-export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Клиник' };
 
 export default function ClinicPage() {
-  return <ServiceMenu page="clinic" title="Клиник" intro="Эмчилгээний гоо сайхан, арьс арчилгаа болон дэвшилтэт тарилгын үйлчилгээнүүд." />;
+  return <ComingSoon title="Клиник" />;
 }

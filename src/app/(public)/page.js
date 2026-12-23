@@ -5,6 +5,7 @@ import Drift from '@/components/home/Drift';
 import { NewsRow, ProductCard, ProductSpotlight, ServiceCard, SpecialCard } from '@/components/home/HomeCards';
 import { salonInfo } from '@/lib/data';
 import { homeNews } from '@/lib/newsStore';
+import { isClinicCategory } from '@/lib/serviceCategories';
 import { getCachedServices } from '@/lib/serviceStore';
 import { listProducts } from '@/lib/shopService';
 
@@ -37,12 +38,14 @@ const loadProducts = () =>
     return [];
   });
 
-// The treatments the staff marked; otherwise one from each category
+// The treatments the staff marked; otherwise spa ones, starting with one from each category (the clinic menu isn't open yet)
 async function loadServices() {
   const services = await getCachedServices().catch(() => []);
   const marked = services.filter((s) => s.featured);
   const seen = new Set();
-  const picked = marked.length ? marked : services.filter((s) => s.price && !seen.has(s.category) && seen.add(s.category));
+  const spa = services.filter((s) => s.price && !isClinicCategory(s.category));
+  const first = spa.filter((s) => !seen.has(s.category) && seen.add(s.category));
+  const picked = marked.length ? marked : [...first, ...spa.filter((s) => !first.includes(s))];
   return picked.slice(0, MAX_SERVICES);
 }
 

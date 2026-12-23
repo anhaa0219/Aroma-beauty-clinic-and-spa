@@ -1,7 +1,7 @@
-import ServiceMenu from '@/components/services/ServiceMenu';
+import ComingSoon from '@/components/layout/ComingSoon';
 
-export const dynamic = 'force-dynamic';
+export const metadata = { title: 'SoCheck' };
 
 export default function SocheckPage() {
-  return <ServiceMenu page="spa" title="SoCheck" intro="Биеийн спа, нүүрний арчилгаа, үсний эмчилгээ. Төрлөө сонгоод цагаа захиалаарай." />;
+  return <ComingSoon title="SoCheck" />;
 }

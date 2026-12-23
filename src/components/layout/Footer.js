@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import { salonInfo } from '@/lib/data';
-import BrandLogo from '@/components/layout/BrandLogo';
+import Logo from '@/components/layout/Logo';
 
 const QUICK_LINKS = [
   { name: 'Нүүр', path: '/' },
@@ -90,18 +90,17 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-12 gap-x-6 gap-y-12 mb-14">
           {/* Brand */}
           <div className="col-span-2 md:col-span-12 lg:col-span-4">
-            <Link href="/" className="inline-block hover:opacity-90 transition-opacity">
-              <BrandLogo variant="dark" className="h-28 md:h-32" />
+            <Link href="/" aria-label="Aroma Beauty Clinic & Spa" className="inline-block hover:opacity-90 transition-opacity">
+              <Logo onDark />
             </Link>
             <p className="text-white/65 leading-relaxed text-sm mt-6 max-w-sm">
-              Experience advanced aesthetic treatments and ultimate relaxation in the heart of Ulaanbaatar. Your
-              sanctuary for premium marine-based wellness.
+              Биеийн спа, арьс арчилгаа, далайн гаралтай Thalgo бүтээгдэхүүн. Өөртөө амралт бэлэглээрэй.
             </p>
           </div>
 
           {/* Explore */}
           <div className="md:col-span-4 lg:col-span-2">
-            <ColumnTitle>Explore</ColumnTitle>
+            <ColumnTitle>Цэс</ColumnTitle>
             <ul className="space-y-3">
               {QUICK_LINKS.map((link) => (
                 <li key={link.path}>
@@ -125,7 +124,7 @@ export default function Footer() {
 
           {/* Contact & hours */}
           <div className="col-span-2 md:col-span-5 lg:col-span-4">
-            <ColumnTitle>Contact & Visit</ColumnTitle>
+            <ColumnTitle>Холбоо барих</ColumnTitle>
             <ul className="space-y-3">
               <li className="flex items-start gap-3 rounded-2xl bg-white/[0.05] border border-white/10 p-3">
                 <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
@@ -171,11 +170,11 @@ export default function Footer() {
         {/* --- BOTTOM BAR --- */}
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs text-white/50 tracking-wide text-center md:text-left">
-            &copy; {new Date().getFullYear()} Aroma Beauty Clinic & Spa. All rights reserved.
+            &copy; {new Date().getFullYear()} Aroma Beauty Clinic & Spa. Бүх эрх хуулиар хамгаалагдсан.
           </p>
           <span className="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-white/[0.06] border border-white/10 text-xs text-white/60">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-            Secure payments by <b className="text-white tracking-widest">QPAY</b>
+            Төлбөрийн найдвартай үйлчилгээ <b className="text-white tracking-widest">QPAY</b>
           </span>
         </div>
       </div>

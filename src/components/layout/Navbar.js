@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Crown, Menu, UserRound, X } from 'lucide-react';
 import useCustomer from '@/hooks/useCustomer';
-import Image from 'next/image';
+import Logo from '@/components/layout/Logo';
 
 const NAV_LINKS = [
   { name: 'Үйлчилгээ', path: '/services' },
@@ -91,12 +91,8 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
       <div className="max-w-[90rem] min-[1700px]:max-w-[100rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="flex items-center gap-3 shrink-0 hover:opacity-80 transition-opacity">
-          <Image src="/logo-mark.png" alt="" width={408} height={380} priority className="h-11 md:h-14 w-auto" />
-          <span className="flex flex-col leading-none">
-            <span className="text-[22px] md:text-[26px] font-light tracking-[0.28em] text-foreground">AROMA</span>
-            <span className="mt-1 text-[8px] md:text-[9px] font-medium tracking-[0.2em] uppercase text-foreground/60 whitespace-nowrap">Beauty Clinic &amp; Spa</span>
-          </span>
+        <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="shrink-0 hover:opacity-80 transition-opacity">
+          <Logo />
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
