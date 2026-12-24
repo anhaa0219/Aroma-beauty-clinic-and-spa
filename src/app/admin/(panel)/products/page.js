@@ -59,12 +59,12 @@ export default function AdminProductsPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold leading-snug sm:text-lg">{p.name}</span>
                   <span className="mt-1 block text-base tabular-nums text-muted-foreground">
-                    {formatMoney(p.price)}
+                    {p.price ? formatMoney(p.price) : <b className="text-amber-700">Үнэ оруулаагүй</b>}
                     {p.held > 0 && ` · ${p.held} ширхэгийг яг одоо төлж байна`}
                   </span>
                 </span>
                 <span className={`shrink-0 text-base sm:text-right font-bold tabular-nums ${p.stock <= 0 ? 'text-rose-700' : p.stock <= 3 ? 'text-amber-700' : ''}`}>
-                  {p.stock <= 0 ? 'Дууссан' : `${p.stock} ширхэг`}
+                  {!p.price && p.stock <= 0 ? '' : p.stock <= 0 ? 'Дууссан' : `${p.stock} ширхэг`}
                   {p.stock < 0 && <span className="block text-xs">{-p.stock} илүү зарагдсан</span>}
                 </span>
               </span>

@@ -20,7 +20,7 @@ export default function ProductPhoto({ product, sizes, priority = false, classNa
           product.imageCutout ? 'object-contain p-[7%] mix-blend-multiply' : 'object-cover'
         }`}
       />
-      {!product.available ? (
+      {product.price === 0 ? null : !product.available ? (
         <span className="absolute left-4 top-4 rounded-full bg-foreground px-3 py-1 text-sm font-bold text-background">{t('Дууссан')}</span>
       ) : (
         discount > 0 && (

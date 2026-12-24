@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ArrowRight } from 'lucide-react';
 import FinderLink from '@/components/finder/FinderLink';
 import GiftCard from '@/components/gift/GiftCard';
+import BrandLogos from '@/components/layout/BrandLogos';
 import Drift from '@/components/home/Drift';
 import { NewsRow, ProductCard, ProductSpotlight, ServiceCard, SpecialCard } from '@/components/home/HomeCards';
 import ReviewCard from '@/components/reviews/ReviewCard';
@@ -11,6 +12,7 @@ import { salonInfo } from '@/lib/data';
 import { homeNews } from '@/lib/newsStore';
 import { latestReviews, safeRatings } from '@/lib/reviewStore';
 import { PHOTOS } from '@/lib/stockPhotos';
+import { mixProducts } from '@/lib/products';
 import { isBookedOnline } from '@/lib/serviceCategories';
 import { getCachedServices } from '@/lib/serviceStore';
 import { getCachedProducts } from '@/lib/shopService';
@@ -48,7 +50,7 @@ const REASONS = [
 
 // The page must still open when the database doesn't answer
 const loadProducts = () =>
-  getCachedProducts().then((list) => list.filter((p) => p.available).sort((a, b) => b.featured - a.featured), (error) => {
+  getCachedProducts().then((list) => list.filter((p) => p.available), (error) => {
     console.error('Home products error:', error);
     return [];
   });
@@ -96,7 +98,7 @@ async function Special({ news }) {
 async function Products({ products: promise }) {
   const t = await getT();
   const [all, ratings] = await Promise.all([promise, safeRatings()]);
-  const products = all.slice(0, MAX_PRODUCTS);
+  const products = mixProducts(all, MAX_PRODUCTS); // another mix of brands on every visit
   if (!products.length) return null;
   const cards = products.map((p) => <ProductCard key={p.id} product={p} rating={ratings[`product:${p.id}`]} />);
   return (
@@ -215,6 +217,11 @@ export default async function HomePage() {
       <Suspense fallback={<div className="h-[36rem]" />}>
         <Products products={products} />
       </Suspense>
+
+      <Section title={t('Манай брэндүүд')}>
+        <BrandLogos className={STILL} />
+      </Section>
+
       <Suspense fallback={null}>
         <Services />
       </Suspense>

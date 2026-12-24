@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import FormDialog, { CheckField, Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
+import FormDialog, { Field, NumberInput, adminInput } from '@/components/admin/FormDialog';
 import PhotoField from '@/components/admin/PhotoField';
+import { SHOP_GROUPS, shopGroupOf } from '@/lib/products';
 import { adminFetch } from '@/lib/adminFetch';
 
 const TEXTS = ['name', 'brand', 'tagline', 'description', 'size', 'usage', 'notice', 'taxCode'];
@@ -10,12 +11,12 @@ const TEXTS = ['name', 'brand', 'tagline', 'description', 'size', 'usage', 'noti
 export function ProductForm({ product, onClose, onSaved }) {
   const [form, setForm] = useState(() => ({
     ...Object.fromEntries(TEXTS.map((k) => [k, product?.[k] || ''])),
-    price: product ? String(product.price) : '',
+    price: product?.price ? String(product.price) : '',
     oldPrice: product?.oldPrice ? String(product.oldPrice) : '',
     stock: product ? String(Math.max(0, product.stock)) : '',
   }));
   const [photo, setPhoto] = useState(null); // { blob, cutout } for a newly chosen file
-  const [featured, setFeatured] = useState(!!product?.featured);
+  const [group, setGroup] = useState(product ? shopGroupOf(product.brand) : '');
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const text = (key, props) => <input {...props} value={form[key]} onChange={(e) => set(key)(e.target.value)} className={adminInput} />;
   const area = (key, rows) => <textarea rows={rows} value={form[key]} onChange={(e) => set(key)(e.target.value)} className={adminInput} />;
@@ -23,14 +24,14 @@ export function ProductForm({ product, onClose, onSaved }) {
   const save = async () => {
     if (!photo && !product?.image) return 'Зургаа оруулна уу';
     if (!form.name.trim()) return 'Барааны нэрээ бичнэ үү';
-    if (!form.price) return 'Үнээ бичнэ үү';
+    if (!group) return 'Брэндээ сонгоно уу';
     if (!form.stock) return 'Үлдэгдлээ бичнэ үү';
 
     const body = {
       ...Object.fromEntries(TEXTS.map((k) => [k, form[k]])),
-      price: Number(form.price),
+      price: Number(form.price) || 0,
       oldPrice: Number(form.oldPrice) || 0,
-      featured,
+      brand: SHOP_GROUPS.find((g) => g.key === group).brand || form.brand,
     };
     // Untouched stock isn't sent: a sale made while this form was open must not be undone
     if (!product || Number(form.stock) !== Math.max(0, product.stock)) body.stock = Number(form.stock);
@@ -55,21 +56,37 @@ export function ProductForm({ product, onClose, onSaved }) {
     <FormDialog title={product ? 'Бараа засах' : 'Бараа нэмэх'} onClose={onClose} onSave={save} onDelete={product && remove}>
       <PhotoField current={product?.image} hint="Цагаан дэвсгэртэй зураг хамгийн гоё харагдана" onChange={setPhoto} />
 
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-bold">Брэнд</legend>
+        <div className="flex flex-wrap gap-2">
+          {SHOP_GROUPS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              aria-pressed={group === g.key}
+              onClick={() => {
+                setGroup(g.key);
+                if (g.key === 'other' && shopGroupOf(form.brand) !== 'other') set('brand')('');
+              }}
+              className={`h-12 cursor-pointer rounded-full border px-5 text-base font-bold ${group === g.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:border-primary'}`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+        {group === 'other' && <div className="mt-3">{text('brand', { maxLength: 60, placeholder: 'Брэндийн нэр (заавал биш)', 'aria-label': 'Брэндийн нэр' })}</div>}
+      </fieldset>
       <Field label="Барааны нэр">{text('name', { maxLength: 120 })}</Field>
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Үнэ (₮)"><NumberInput value={form.price} onChange={set('price')} /></Field>
+        <Field label="Үнэ (₮)" hint="Хоосон бол «Үнэ лавлах» гэж гарна."><NumberInput value={form.price} onChange={set('price')} /></Field>
         <Field label="Үлдэгдэл"><NumberInput value={form.stock} onChange={set('stock')} /></Field>
       </div>
       <Field label="Тайлбар">{area('description', 4)}</Field>
-      <CheckField checked={featured} onChange={setFeatured}>Нүүр хуудсанд хамгийн түрүүнд харуулах</CheckField>
 
       <details open={!!product} className="rounded-2xl border border-border">
         <summary className="cursor-pointer px-4 py-3 font-bold">Нэмэлт мэдээлэл <span className="font-normal text-muted-foreground">(заавал биш)</span></summary>
         <div className="space-y-5 px-4 pt-1 pb-5">
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Брэнд">{text('brand', { maxLength: 60, placeholder: 'THALGO' })}</Field>
-            <Field label="Хэмжээ">{text('size', { maxLength: 60, placeholder: '50 мл' })}</Field>
-          </div>
+          <Field label="Хэмжээ">{text('size', { maxLength: 60, placeholder: '50 мл' })}</Field>
           <Field label="Хямдралын өмнөх үнэ (₮)" hint="Бичвэл зураастай харагдаж, хямдралын хувь өөрөө гарна."><NumberInput value={form.oldPrice} onChange={set('oldPrice')} /></Field>
           <Field label="Нэг өгүүлбэр танилцуулга">{text('tagline', { maxLength: 160 })}</Field>
           <Field label="Хэрэглэх заавар">{area('usage', 2)}</Field>

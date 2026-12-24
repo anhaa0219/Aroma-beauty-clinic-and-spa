@@ -87,10 +87,10 @@ export default function HomeShop() {
                   <ProductPhoto product={{ ...p, brand: '', oldPrice: 0, available: 1 }} sizes="56px" className="h-14 w-14 shrink-0 rounded-xl" />
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 leading-snug font-semibold">{p.name}</span>
-                    <span className="block text-muted-foreground tabular-nums">{formatMoney(p.price)}</span>
+                    <span className="block text-muted-foreground tabular-nums">{p.price ? formatMoney(p.price) : <b className="text-amber-700">Үнэ оруулаагүй</b>}</span>
                   </span>
                   <span className={`shrink-0 font-bold tabular-nums ${p.stock <= 0 ? 'text-rose-700' : p.stock <= 3 ? 'text-amber-700' : ''}`}>
-                    {p.stock <= 0 ? 'Дууссан' : `${p.stock} ш`}
+                    {!p.price && p.stock <= 0 ? '' : p.stock <= 0 ? 'Дууссан' : `${p.stock} ш`}
                   </span>
                 </button>
               </li>

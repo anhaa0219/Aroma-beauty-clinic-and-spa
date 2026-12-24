@@ -21,6 +21,14 @@ export default function BuyPanel({ product, settings }) {
     if (ordering) formRef.current?.scrollIntoView({ block: 'nearest' });
   }, [ordering]);
 
+  if (!product.price) {
+    return (
+      <a href={`tel:${salonInfo.details.bookingPhone}`} className="mt-6 inline-flex min-h-13 items-center justify-center rounded-full bg-primary px-8 py-2 text-center text-base font-bold text-primary-foreground hover:bg-primary/90">
+        {t('Үнэ лавлах: {0}', salonInfo.details.bookingPhone)}
+      </a>
+    );
+  }
+
   if (!product.available) {
     return (
       <p className="mt-6 rounded-2xl bg-muted p-5 font-medium">{t('Одоогоор дууссан байна. Хэзээ ирэхийг')}{' '}

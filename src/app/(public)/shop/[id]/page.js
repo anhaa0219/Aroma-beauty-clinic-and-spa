@@ -10,6 +10,7 @@ import RatingLine from '@/components/reviews/RatingLine';
 import Reviews from '@/components/reviews/Reviews';
 import ProductPhoto from '@/components/shop/ProductPhoto';
 import { safeRatings } from '@/lib/reviewStore';
+import { shopGroupOf } from '@/lib/products';
 import { getCachedProduct, getCachedShopSettings } from '@/lib/shopService';
 import { formatMoney } from '@/lib/formatters';
 import { getT } from '@/lib/getT';
@@ -47,7 +48,7 @@ export default async function ProductPage({ params }) {
         />
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold tracking-[0.18em] text-primary empty:hidden">{product.brand}</p>
+          {product.brand && <Link href={`/shop?brand=${shopGroupOf(product.brand)}`} className="inline-flex min-h-11 items-center text-sm font-semibold tracking-[0.18em] text-primary hover:underline">{product.brand}</Link>}
           <h1 className="mt-2 text-3xl font-display leading-tight text-balance lg:text-4xl">{t(product.name)}</h1>
           <p className="mt-3 text-lg text-pretty text-muted-foreground empty:hidden">{t(product.tagline)}</p>
           <RatingLine rating={ratings[`product:${product.id}`]} className="mt-3" />

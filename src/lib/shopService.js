@@ -44,8 +44,7 @@ const toPublic = (p, held) => ({
   usage: p.usage || '',
   notice: p.notice || '',
   taxCode: p.taxCode || '',
-  featured: !!p.featured,
-  available: Math.max(0, p.stock - (held[String(p._id)] || 0)),
+  available: p.price ? Math.max(0, p.stock - (held[String(p._id)] || 0)) : 0, // without a price it isn't for sale online
 });
 
 // Products for the public shop: newest first, sold-out ones last

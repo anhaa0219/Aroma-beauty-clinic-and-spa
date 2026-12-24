@@ -18,12 +18,12 @@ function readFields(body) {
   }
   if ('name' in set && !set.name) return { error: 'Барааны нэрээ бичнэ үү' };
   if ('price' in body) {
-    if (!isInt(body.price, 100, 100_000_000)) return { error: 'Үнээ зөв бичнэ үү' };
+    if (body.price !== 0 && !isInt(body.price, 100, 100_000_000)) return { error: 'Үнээ зөв бичнэ үү' };
     set.price = body.price;
-    if (body.oldPrice && !isInt(body.oldPrice, body.price + 1, 100_000_000)) {
+    if (body.oldPrice && body.price && !isInt(body.oldPrice, body.price + 1, 100_000_000)) {
       return { error: 'Хуучин үнэ одоогийн үнээс их байх ёстой' };
     }
-    set.oldPrice = body.oldPrice || 0;
+    set.oldPrice = (body.price && body.oldPrice) || 0;
   }
   if ('stock' in body) {
     if (!isInt(body.stock, 0, 100_000)) return { error: 'Үлдэгдлээ зөв бичнэ үү' };
@@ -34,7 +34,6 @@ function readFields(body) {
     if (code && !/^\d{7}$/.test(code)) return { error: 'Татварын ангиллын код 7 оронтой тоо байна' };
     set.taxCode = code;
   }
-  if ('featured' in body) set.featured = body.featured === true;
   if ('image' in body) {
     if (typeof body.image !== 'string' || !/^\/api\/shop\/images\/[a-f\d]{24}$/.test(body.image)) return { error: 'Зургаа оруулна уу' };
     set.image = body.image;
@@ -66,7 +65,7 @@ export async function POST(req) {
   try {
     const { set, error } = readFields(await req.json());
     if (error) return fail(400, error);
-    if (!set.name || !set.price || set.stock === undefined || !set.image) return fail(400, 'Зураг, нэр, үнэ, үлдэгдлээ бөглөнө үү');
+    if (!set.name || set.price === undefined || set.stock === undefined || !set.image) return fail(400, 'Зураг, нэр, үнэ, үлдэгдлээ бөглөнө үү');
     await connectToDatabase();
     const product = await Product.create(set);
     refreshShop();

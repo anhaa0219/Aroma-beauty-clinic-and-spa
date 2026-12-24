@@ -27,16 +27,16 @@ const NAV_LINKS = [
 function AccountLink({ customer, onClick, compact = false, className = '' }) {
   const t = useT();
   // Compact: only the icon until there is room for the words, so the menu links aren't squeezed
-  const words = compact ? 'xl:max-[1699px]:sr-only' : '';
+  const words = compact ? 'xl:max-[1359px]:sr-only' : '';
   if (customer.status === 'loading') {
-    return <span className={`h-10 ${compact ? 'w-10 min-[1700px]:w-28' : 'w-28'} rounded-full bg-muted/60 animate-pulse ${className}`} />;
+    return <span className={`h-10 ${compact ? 'w-10 min-[1360px]:w-28' : 'w-28'} rounded-full bg-muted/60 animate-pulse ${className}`} />;
   }
   if (customer.status !== 'customer') {
     return (
       <Link
         href="/login"
         onClick={onClick}
-        className={`h-10 inline-flex items-center justify-center gap-2 rounded-full ${compact ? 'px-3 min-[1700px]:px-4' : 'px-4'} text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
+        className={`h-10 inline-flex items-center justify-center gap-2 rounded-full ${compact ? 'px-3 min-[1360px]:px-4' : 'px-4'} text-[15px] font-semibold text-primary border border-primary/30 hover:bg-primary/5 whitespace-nowrap transition-colors ${className}`}
       >
         <UserRound className="w-4 h-4" /> <span className={words}>{t('Нэвтрэх')}</span>
       </Link>
@@ -47,7 +47,7 @@ function AccountLink({ customer, onClick, compact = false, className = '' }) {
     <Link
       href="/account"
       onClick={onClick}
-      className={`h-10 inline-flex items-center justify-center gap-2 pl-1.5 ${compact ? 'pr-1.5 min-[1700px]:pr-4' : 'pr-4'} rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
+      className={`h-10 inline-flex items-center justify-center gap-2 pl-1.5 ${compact ? 'pr-1.5 min-[1360px]:pr-4' : 'pr-4'} rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
         loyalty?.isMember
           ? 'bg-linear-to-r from-amber-100 to-amber-50 text-amber-900 border border-amber-300'
           : 'bg-muted text-foreground border border-border hover:border-primary/40'
@@ -121,19 +121,19 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-lg border-b border-border/40 shadow-sm">
       <NavProgress />
-      <div className="max-w-[90rem] min-[1700px]:max-w-[100rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-1 min-[23rem]:gap-4">
+      <div className="max-w-[100rem] xl:[zoom:0.8] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-1 min-[23rem]:gap-4">
         {/* Brand Logo */}
         <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="shrink-0 hover:opacity-80 transition-opacity xl:flex-1">
           <Logo />
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
-        <div className="hidden xl:flex items-center gap-1 min-[106.25rem]:gap-3">
+        <div className="hidden xl:flex items-center gap-1 min-[1360px]:gap-3">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className={`h-10 inline-flex items-center px-2.5 min-[84rem]:px-3 rounded-full text-[15px] min-[90rem]:text-base min-[106.25rem]:text-[17px] font-medium whitespace-nowrap transition-colors ${
+              className={`h-10 inline-flex items-center px-3 rounded-full text-base min-[1360px]:text-[17px] font-medium whitespace-nowrap transition-colors ${
                 isActive(link.path)
                   ? 'bg-primary/10 text-primary font-semibold'
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'
@@ -147,7 +147,7 @@ export default function Navbar() {
         {/* --- DESKTOP ACTIONS --- */}
         <div className="hidden xl:flex flex-1 items-center justify-end gap-2 shrink-0">
           <LangSwitch />
-          <Link href={GIFT.path} aria-label={t(GIFT.name)} title={t(GIFT.name)} className={`hidden h-10 w-10 min-[84rem]:inline-flex items-center justify-center rounded-full transition-colors hover:bg-primary/5 hover:text-primary ${isActive(GIFT.path) ? 'bg-primary/10 text-primary' : 'text-violet'}`}>
+          <Link href={GIFT.path} aria-label={t(GIFT.name)} title={t(GIFT.name)} className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-primary/5 hover:text-primary ${isActive(GIFT.path) ? 'bg-primary/10 text-primary' : 'text-violet'}`}>
             <Gift className="h-5 w-5" />
           </Link>
           {CART_ON && <CartLink />}
