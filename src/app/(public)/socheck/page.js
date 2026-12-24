@@ -93,7 +93,7 @@ export default async function SocheckPage() {
       </section>
 
       <section className={`${WIDE} grid items-center gap-12 pt-16 md:pt-24 lg:grid-cols-[0.85fr_1fr] lg:gap-20`}>
-        <Image src="/socheck/platform.webp" alt={t('SoCheck гар багаж, үр дүнгийн дэлгэц')} width={1095} height={1098} sizes="(min-width: 1024px) 520px, 90vw" className="mx-auto w-full max-w-md lg:max-w-none" />
+        <Image src="/socheck/device.webp" alt={t('SoCheck гар багаж')} width={938} height={466} sizes="(min-width: 1024px) 520px, 90vw" className="mx-auto w-full max-w-md lg:max-w-none" />
         <div>
           <h2 className={H2}>{t('Юуг үнэлдэг вэ?')}</h2>
           <dl className="mt-6 divide-y divide-border">
@@ -151,16 +151,6 @@ export default async function SocheckPage() {
             <Image src="/socheck/report.webp" alt={t('SoCheck тайлангийн жишээ')} width={1500} height={1553} sizes="(min-width: 1024px) 560px, 90vw" className="mx-auto w-full max-w-xl" />
             <figcaption className="text-center text-sm text-muted-foreground">{t('Үйлдвэрлэгчийн жишээ тайлан')}</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section className={`${WIDE} grid items-center gap-8 pt-16 md:pt-24 lg:grid-cols-2 lg:gap-20`}>
-        <div className="relative aspect-[2/1] overflow-hidden rounded-3xl">
-          <Image src="/socheck/cardi.jpg" alt={t('Хуруунд зүүдэг Cardi/Check мэдрэгч')} fill sizes="(min-width: 1024px) 590px, 100vw" className="object-cover" />
-        </div>
-        <div>
-          <h2 className={H2}>{t('Стрессийн үнэлгээ')}</h2>
-          <p className="mt-4 max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">{t('Cardi/Check мэдрэгчийг хуруундаа зүүхэд зүрхний хэмнэлээр тань стрессийн ачаалал, тайвшрах чадварыг үнэлнэ. Мөн л өвдөхгүй, зүүгүй.')}</p>
         </div>
       </section>
 
