@@ -53,6 +53,7 @@ export default function DetailsStep({
   children, // (tried) => more form fields
   emailHint,
   note,
+  fieldsFirst = false, // the children come before the contact details
 }) {
   const t = useT();
   const router = useRouter();
@@ -151,7 +152,8 @@ export default function DetailsStep({
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <Field id="booking-name" label={t('Нэр')} error={shown.name}>
+      {fieldsFirst && children?.(tried)}
+      <Field id="booking-name" label={fieldsFirst ? t('Таны нэр') : t('Нэр')} error={shown.name}>
         <input
           id="booking-name"
           autoComplete="name"
@@ -194,13 +196,13 @@ export default function DetailsStep({
           className={`${inputClass(shown.email)} read-only:bg-muted`}
         />
         {!user && (
-          <p className="mt-1.5 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             {emailHint || t('Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.')}
           </p>
         )}
       </Field>
 
-      {children?.(tried)}
+      {!fieldsFirst && children?.(tried)}
 
       {companyReceipt ? (
         <div id="booking-ebarimt" tabIndex={-1} className="outline-none">
@@ -227,10 +229,11 @@ export default function DetailsStep({
             <>{formatMoney(order.totalPrice)}{' '}{t('· QPay-ээр төлөх')}</>
           )}
         </button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
           {note || t('Төлбөр төлөх {0} минутын турш таны цагийг барина.', PAYMENT_HOLD_MINUTES)}
         </p>
+        {!note && <p className="mt-1 text-center text-sm text-muted-foreground">{t('Цагаасаа 24 цагийн өмнө цуцалбал төлбөрийг бүтэн буцаана.')}</p>}
       </div>
     </form>
   );

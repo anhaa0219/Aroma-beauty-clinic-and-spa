@@ -59,6 +59,16 @@ export const BookingEbarimtSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Set when a paid order is cancelled. The staff return the money themselves, then mark it done.
+export const RefundSchema = new mongoose.Schema(
+  {
+    status: { type: String, enum: ['due', 'done', 'none'], required: true },
+    amount: { type: Number, required: true },
+    doneAt: { type: Date },
+  },
+  { _id: false }
+);
+
 const BookingSchema = new mongoose.Schema(
   {
     orderId: { type: String, required: true, unique: true },
@@ -95,6 +105,8 @@ const BookingSchema = new mongoose.Schema(
     holdUntil: { type: Date },
     payment: { type: BookingPaymentSchema, default: undefined },
     ebarimt: { type: BookingEbarimtSchema, default: undefined },
+    cancelledAt: { type: Date },
+    refund: { type: RefundSchema, default: undefined },
   },
   { timestamps: true }
 );

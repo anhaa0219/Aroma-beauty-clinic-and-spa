@@ -81,7 +81,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
             <li key={l.serviceId} className="flex items-center justify-between gap-3">
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-snug">{t(l.serviceName)}</span>
-                <span className="text-xs text-muted-foreground">{formatMoney(l.price * l.quantity)}</span>
+                <span className="text-sm text-muted-foreground">{formatMoney(l.price * l.quantity)}</span>
               </span>
               <span className="shrink-0 flex items-center gap-2">
                 <button
@@ -149,7 +149,7 @@ export default function TimeStep({ order, items, initialDate, onQuantity, onAddS
                   d === date ? 'bg-primary border-primary text-primary-foreground' : 'bg-card border-border hover:border-primary'
                 }`}
               >
-                <span className={`text-xs font-semibold ${d === date ? '' : 'text-muted-foreground'}`}>
+                <span className={`text-sm font-semibold ${d === date ? '' : 'text-muted-foreground'}`}>
                   {i === 0 ? t('Өнөөдөр') : i === 1 ? t('Маргааш') : t(WEEKDAY_SHORT[weekday(d)])}
                 </span>
                 <span className="text-xl font-extrabold tabular-nums">{Number(d.slice(8))}</span>

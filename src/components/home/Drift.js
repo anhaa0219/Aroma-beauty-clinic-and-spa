@@ -24,6 +24,7 @@ export default function Drift({ label, itemClassName, children }) {
 
   useEffect(() => {
     const measure = () => {
+      if (!track.current || !firstSet.current) return; // the page is being left
       const { paddingLeft, paddingRight } = getComputedStyle(track.current);
       setOverflows(firstSet.current.offsetWidth > track.current.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 21);
     };
@@ -43,7 +44,11 @@ export default function Drift({ label, itemClassName, children }) {
     const step = (now) => {
       const passed = Math.min(now - last, 100);
       last = now;
-      const loop = firstSet.current.offsetWidth;
+      const loop = firstSet.current?.offsetWidth;
+      if (!loop) {
+        frame = requestAnimationFrame(step); // the page is being left or hidden
+        return;
+      }
       const resting = paused || still.matches || now < restUntil.current || el.matches(':hover') || el.contains(document.activeElement);
       if (resting) {
         position = el.scrollLeft;

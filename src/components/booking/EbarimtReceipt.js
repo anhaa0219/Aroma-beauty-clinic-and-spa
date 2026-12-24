@@ -28,14 +28,14 @@ export default function EbarimtReceipt({ ebarimt, payment }) {
     <div className="rounded-2xl border border-border p-4 text-sm">
       <p className="flex items-center gap-2 font-bold text-foreground mb-3">
         <Receipt className="w-4 h-4 text-primary" />{' '}{t('И-баримт')}{ebarimt.type === 'COMPANY' && (
-          <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-primary">
+          <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary">
             <Building2 className="w-3.5 h-3.5" /> {t('Байгууллага')} ({ebarimt.register})
           </span>
         )}
       </p>
 
       {payment.simulated ? (
-        <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs">{t('Туршилтын (sandbox) төлбөр тул и-баримт үүсгээгүй.')}</p>
+        <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-sm">{t('Туршилтын (sandbox) төлбөр тул и-баримт үүсгээгүй.')}</p>
       ) : ebarimt.status === 'issued' ? (
         <div className="flex items-center gap-4">
           {qrImage ? (
@@ -47,16 +47,16 @@ export default function EbarimtReceipt({ ebarimt, payment }) {
           <div>
             {ebarimt.lottery && (
               <>
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                   <Ticket className="w-3.5 h-3.5" />{' '}{t('Сугалааны дугаар')}</p>
                 <p className="font-mono text-lg font-extrabold tracking-wider text-foreground">{ebarimt.lottery}</p>
               </>
             )}
-            <p className="text-xs text-muted-foreground mt-1">{t('QR кодыг e-barimt аппаар уншуулж бүртгүүлнэ үү.')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('QR кодыг e-barimt аппаар уншуулж бүртгүүлнэ үү.')}</p>
           </div>
         </div>
       ) : (
-        <p className="text-muted-foreground text-xs">{t('И-баримт бэлтгэгдэж байна. Бэлэн болмогц энд гарч ирнэ.')}</p>
+        <p className="text-muted-foreground text-sm">{t('И-баримт бэлтгэгдэж байна. Бэлэн болмогц энд гарч ирнэ.')}</p>
       )}
     </div>
   );

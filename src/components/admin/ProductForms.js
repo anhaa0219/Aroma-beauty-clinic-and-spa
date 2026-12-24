@@ -84,8 +84,9 @@ export function ProductForm({ product, onClose, onSaved }) {
 export function DeliveryForm({ settings, onClose, onSaved }) {
   const [enabled, setEnabled] = useState(settings.deliveryEnabled);
   const [fee, setFee] = useState(String(settings.deliveryFee));
+  const [freeFrom, setFreeFrom] = useState(settings.freeDeliveryFrom ? String(settings.freeDeliveryFrom) : '');
   const save = async () => {
-    const res = await adminFetch('/api/admin/shop-settings', 'PUT', { deliveryEnabled: enabled, deliveryFee: Number(fee) || 0 });
+    const res = await adminFetch('/api/admin/shop-settings', 'PUT', { deliveryEnabled: enabled, deliveryFee: Number(fee) || 0, freeDeliveryFrom: Number(freeFrom) || 0 });
     if (!res.success) return res.error;
     onSaved();
   };
@@ -96,9 +97,14 @@ export function DeliveryForm({ settings, onClose, onSaved }) {
         Хүргэлтээр авах боломжтой
       </label>
       {enabled && (
-        <Field label="Хүргэлтийн үнэ (₮)" hint="Барааны үнэ дээр нэмэгдэж QPay-ээр төлөгдөнө. 0 бол «Үнэгүй» гэж харагдана.">
-          <NumberInput value={fee} onChange={setFee} />
-        </Field>
+        <>
+          <Field label="Хүргэлтийн үнэ (₮)" hint="Барааны үнэ дээр нэмэгдэж QPay-ээр төлөгдөнө. 0 бол «Үнэгүй» гэж харагдана.">
+            <NumberInput value={fee} onChange={setFee} />
+          </Field>
+          <Field label="Хэдээс дээш бол үнэгүй хүргэх вэ? (₮)" hint="Барааны нийт дүн үүнд хүрвэл хүргэлт үнэгүй болно. Хоосон бол үргэлж төлбөртэй.">
+            <NumberInput value={freeFrom} onChange={setFreeFrom} />
+          </Field>
+        </>
       )}
     </FormDialog>
   );

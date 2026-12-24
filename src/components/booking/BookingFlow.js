@@ -8,6 +8,7 @@ import TimeStep from '@/components/booking/TimeStep';
 import DetailsStep from '@/components/booking/DetailsStep';
 import { ALL_SLOTS, describeItems, findService, isValidDate, parseItems, salonNow, serializeItems } from '@/lib/schedule';
 import { formatDate, formatMoney } from '@/lib/formatters';
+import { isBookedOnline } from '@/lib/serviceCategories';
 import { itemsText } from '@/lib/i18n';
 import { useT } from '@/components/LangProvider';
 
@@ -35,7 +36,7 @@ function Section({ number, title, state, summary, onEdit, children }) {
           {state === 'done' ? <Check className="w-4 h-4" strokeWidth={3} /> : number}
         </span>
         <div className="min-w-0 grow">
-          <h2 className={state === 'done' ? 'text-xs text-muted-foreground' : `text-lg font-bold ${active ? '' : 'text-muted-foreground'}`}>
+          <h2 className={state === 'done' ? 'text-sm text-muted-foreground' : `text-lg font-bold ${active ? '' : 'text-muted-foreground'}`}>
             {title}
           </h2>
           {state === 'done' && <p className="font-semibold leading-snug">{summary}</p>}
@@ -54,9 +55,9 @@ export default function BookingFlow({ services }) {
   const params = useSearchParams();
   const [slotTaken, setSlotTaken] = useState(false);
 
-  // Treatments without a fixed price can't be paid online (the list offers a call instead)
+  // Clinic treatments and those without a fixed price are booked by phone (the list offers a call)
   const parsed = parseItems(params.get('items') || params.get('serviceId'), services);
-  const items = parsed?.every((i) => findService(i.serviceId, services).price > 0) ? parsed : null;
+  const items = parsed?.every((i) => isBookedOnline(findService(i.serviceId, services))) ? parsed : null;
   const order = items && describeItems(items, services);
   const itemsParam = items ? serializeItems(items) : '';
 
@@ -88,7 +89,7 @@ export default function BookingFlow({ services }) {
 
   return (
     <main className="w-full max-w-2xl mx-auto px-4 py-6 sm:py-10 text-foreground">
-      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary mb-5">{t('Цаг захиалах')}</h1>
+      <h1 className="font-display text-4xl text-balance mb-6 md:text-5xl">{t('Цаг захиалах')}</h1>
 
       <div className="space-y-3">
         <Section

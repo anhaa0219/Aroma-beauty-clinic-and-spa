@@ -97,7 +97,7 @@ function SuccessContent() {
             <CheckCircle2 className="w-11 h-11" strokeWidth={2.2} />
           </span>
         </div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-primary">{t('Захиалга баталгаажлаа!')}</h1>
+        <h1 className="font-display text-4xl text-balance">{t('Захиалга баталгаажлаа!')}</h1>
         <p className="text-muted-foreground mt-2">{t('Aroma Beauty Clinic & Spa-г сонгосон танд баярлалаа ✨')}</p>
         {(waiting || !booking.customerEmail) && (
           <p className="text-sm font-medium text-foreground mt-3">{t('Энэ тасалбарын дэлгэцийн зургийг хадгалж аваарай.')}
@@ -110,7 +110,7 @@ function SuccessContent() {
         {/* Header */}
         <div className="relative bg-linear-to-br from-[#0b3d47] via-primary to-[#0b3d47] text-white p-6 text-center overflow-hidden">
           <div className="absolute -top-16 -right-10 w-48 h-48 rounded-full bg-amber-300/20 blur-2xl" />
-          <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-amber-300 flex items-center justify-center gap-1.5">
+          <p className="relative text-sm font-bold uppercase tracking-[0.2em] text-amber-300 flex items-center justify-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />{' '}{t('Цахим тасалбар')}</p>
           <p className="relative text-2xl font-extrabold tracking-tight mt-2">{formatDate(booking.date, t.lang)}</p>
           <p className="relative text-4xl font-extrabold tabular-nums mt-1">
@@ -129,7 +129,7 @@ function SuccessContent() {
         {/* Details */}
         <div className="p-6 md:p-8 pt-2 space-y-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">{t('Үйлчилгээ')}</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-2">{t('Үйлчилгээ')}</p>
             <div className="space-y-2">
               {lines.map((l) => (
                 <div key={l.serviceId} className="flex items-center justify-between gap-3 text-sm">
@@ -151,7 +151,7 @@ function SuccessContent() {
 
           <div className="flex items-center justify-between border-t border-border pt-5">
             <span className="text-muted-foreground flex items-center gap-2">{t('Нийт дүн')}{booking.payment?.status === 'paid' && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
                   <BadgeCheck className="w-3.5 h-3.5" />{' '}{t('Төлөгдсөн')}</span>
               )}
             </span>
@@ -172,7 +172,7 @@ function SuccessContent() {
             </p>
           </div>
 
-          <p className="text-center text-xs text-muted-foreground">{t('Захиалгын дугаар:')}{' '}<span className="font-mono font-semibold text-foreground">{booking.orderId}</span>
+          <p className="text-center text-sm text-muted-foreground">{t('Захиалгын дугаар:')}{' '}<span className="font-mono font-semibold text-foreground">{booking.orderId}</span>
           </p>
         </div>
       </div>

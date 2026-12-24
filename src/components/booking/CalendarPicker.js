@@ -54,7 +54,7 @@ export default function CalendarPicker({ value, onChange, minDate, maxDays, toda
         </button>
         <div className="text-center leading-tight">
           <p className="font-extrabold text-lg text-foreground">{t.lang === 'en' ? MONTHS_EN[month] : `${month + 1}-р сар`}</p>
-          <p className="text-xs text-muted-foreground">{t.lang === 'en' ? year : `${year} он`}</p>
+          <p className="text-sm text-muted-foreground">{t.lang === 'en' ? year : `${year} он`}</p>
         </div>
         <button
           type="button"

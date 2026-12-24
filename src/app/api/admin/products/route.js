@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
-import { getShopSettings, heldQuantities } from '@/lib/shopService';
+import { getShopSettings, heldQuantities, refreshShop } from '@/lib/shopService';
 import Product from '@/models/Product';
 
 // Login is enforced for /api/admin/* in proxy.js
@@ -69,6 +69,7 @@ export async function POST(req) {
     if (!set.name || !set.price || set.stock === undefined || !set.image) return fail(400, 'Зураг, нэр, үнэ, үлдэгдлээ бөглөнө үү');
     await connectToDatabase();
     const product = await Product.create(set);
+    refreshShop();
     return NextResponse.json({ success: true, data: product }, { status: 201 });
   } catch (error) {
     console.error('Admin product create error:', error);
@@ -87,6 +88,7 @@ export async function PATCH(req) {
     await connectToDatabase();
     const product = await Product.findOneAndUpdate({ _id: body.id, archived: { $ne: true } }, { $set: set }, { returnDocument: 'after' }).lean();
     if (!product) return fail(404, 'Бараа олдсонгүй');
+    refreshShop();
     return NextResponse.json({ success: true, data: product });
   } catch (error) {
     console.error('Admin product update error:', error);
@@ -101,6 +103,7 @@ export async function DELETE(req) {
     if (!mongoose.isValidObjectId(id)) return fail(400, 'Буруу хүсэлт');
     await connectToDatabase();
     const product = await Product.findByIdAndUpdate(id, { $set: { archived: true } });
+    refreshShop();
     return product ? NextResponse.json({ success: true }) : fail(404, 'Бараа олдсонгүй');
   } catch (error) {
     console.error('Admin product delete error:', error);

@@ -8,6 +8,7 @@ import CapacityChart from '@/components/admin/CapacityChart';
 import CompleteBooking from '@/components/admin/CompleteBooking';
 import DayTimetable from '@/components/admin/DayTimetable';
 import HomeShop from '@/components/admin/HomeShop';
+import RefundsDue from '@/components/admin/RefundsDue';
 import NewBookingDrawer from '@/components/admin/NewBookingDrawer';
 import { Dialog, adminInput } from '@/components/admin/FormDialog';
 import { EmptyNote, ErrorNote, Segmented, listCard, primaryButton, quietButton } from '@/components/admin/ui';
@@ -133,13 +134,13 @@ export default function AdminBookingsPage() {
   }, [load]);
 
   // Returns an error text, or nothing when saved
-  const updateStatus = async (orderId, status, workerIds) => {
+  const updateStatus = async (orderId, status, workerIds, giveBack) => {
     let message;
     try {
       const res = await fetch('/api/admin/bookings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, status, workerIds }),
+        body: JSON.stringify({ orderId, status, workerIds, giveBack }),
       });
       const data = await res.json();
       if (!data.success) message = data.error || 'Хадгалж чадсангүй';
@@ -261,6 +262,8 @@ export default function AdminBookingsPage() {
 
       <ErrorNote>{error}</ErrorNote>
 
+      <RefundsDue refresh={bookings} />
+
       {overdue.length > 0 && !onlyOverdue && !query && (
         <button onClick={() => setOnlyOverdue(true)} className="mt-5 flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-left text-base text-amber-950 hover:bg-amber-200/70">
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" />
@@ -305,8 +308,8 @@ export default function AdminBookingsPage() {
           loyalty={loyaltyByEmail[opened.customerEmail]}
           onClose={() => setOpenId(null)}
           onComplete={() => setCompletingId(opened.orderId)}
-          onStatus={async (status) => {
-            const message = await updateStatus(opened.orderId, status);
+          onStatus={async (status, giveBack) => {
+            const message = await updateStatus(opened.orderId, status, undefined, giveBack);
             if (message) showToast(message, true);
             return !message;
           }}

@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
+import { cancelFields } from '@/lib/refunds';
 import Booking from '@/models/Booking';
 import { createBooking } from '@/lib/bookingService';
 import { SLOT_MINUTES } from '@/lib/schedule';
@@ -53,17 +54,20 @@ export async function POST(req) {
 }
 
 // PATCH: Change a booking's status.
-// body: { orderId, status: 'Pending' | 'Completed' | 'Cancelled', workerIds?: ['staff-1', ...] }
+// body: { orderId, status: 'Pending' | 'Completed' | 'Cancelled', workerIds?: ['staff-1', ...], giveBack? }
+// Cancelling a paid booking needs giveBack: true (the money goes back) or false.
 // Completed requires at least one worker from the team; other statuses clear the workers.
 export async function PATCH(req) {
   try {
     await connectToDatabase();
-    const { orderId, status, workerIds } = await req.json();
+    const { orderId, status, workerIds, giveBack } = await req.json();
 
     if (typeof orderId !== 'string' || !orderId || !ADMIN_STATUSES.includes(status)) {
       return NextResponse.json({ success: false, error: 'Missing orderId or invalid status' }, { status: 400 });
     }
 
+    const filter = { orderId };
+    if (status !== 'Cancelled') filter['refund.status'] = { $ne: 'done' }; // the money is already back with the customer
     let update;
     if (status === 'Completed') {
       const ids = [...new Set(Array.isArray(workerIds) ? workerIds : [])];
@@ -78,14 +82,25 @@ export async function PATCH(req) {
           workers: workers.map((s) => ({ staffId: s.id, staffName: `${s.firstName} ${s.lastName}` })),
         },
       };
+    } else if (status === 'Cancelled') {
+      const booking = await Booking.findOne({ orderId }).lean();
+      const paid = booking?.payment?.status === 'paid';
+      if (paid && typeof giveBack !== 'boolean') {
+        return NextResponse.json({ success: false, error: 'Мөнгийг буцаах эсэхээ сонгоно уу' }, { status: 400 });
+      }
+      filter.status = { $ne: 'Cancelled' }; // a second tap must not touch a refund that is already recorded
+      update = {
+        $set: paid ? cancelFields(booking, giveBack) : { status, cancelledAt: new Date() },
+        $unset: { workers: 1, completedAt: 1 },
+      };
     } else {
-      update = { $set: { status }, $unset: { workers: 1, completedAt: 1 } };
+      update = { $set: { status }, $unset: { workers: 1, completedAt: 1, cancelledAt: 1, refund: 1 } };
     }
 
-    const updatedBooking = await Booking.findOneAndUpdate({ orderId }, update, { returnDocument: 'after' }).lean();
+    const updatedBooking = await Booking.findOneAndUpdate(filter, update, { returnDocument: 'after' }).lean();
 
     if (!updatedBooking) {
-      return NextResponse.json({ success: false, error: 'Booking not found' }, { status: 404 });
+      return NextResponse.json({ success: false, error: 'Захиалгыг өөрчлөх боломжгүй. Мөнгийг нь буцаасан эсвэл аль хэдийн цуцалсан байна.' }, { status: 409 });
     }
 
     return NextResponse.json({ success: true, data: updatedBooking }, { status: 200 });

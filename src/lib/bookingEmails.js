@@ -117,7 +117,15 @@ export async function sendBookingSalonEmails(booking) {
   );
 }
 
-const orderRows = (o) => [
+const giftRows = (o) => [
+  ['Бэлгийн карт', formatMoney(o.gift.amount)],
+  ['Хэнд', o.gift.to],
+  ...(o.gift.message ? [['Мэндчилгээ', o.gift.message]] : []),
+  ['Картын код', o.gift.code],
+  ...(o.gift.expiresAt ? [['Хүчинтэй', `${o.gift.expiresAt.replaceAll('-', '.')} хүртэл`]] : []),
+  ['Захиалгын дугаар', o.orderId],
+];
+const orderRows = (o) => o.gift ? giftRows(o) : [
   ['Бараа', o.summary],
   ...(o.delivery
     ? [['Хүргэх хаяг', o.delivery.address], ['Хүргэлт', o.delivery.fee ? formatMoney(o.delivery.fee) : 'Үнэгүй']]
@@ -133,11 +141,13 @@ export async function sendProductOrderCustomerEmail(order) {
     sendEmail({
       to: order.customerEmail,
       subject: `${CONFIRMED}: ${order.orderId}`,
-      ...render(CONFIRMED, order.delivery
+      ...render(CONFIRMED, order.gift
+        ? `Сайн байна уу, ${order.customerName}. Картын кодыг салон дээр хэлж, үйлчилгээ болон бараанд ашиглана.`
+        : order.delivery
         ? `Сайн байна уу, ${order.customerName}. Бид тантай утсаар холбогдож барааг хүргэж өгнө.`
         : `Сайн байна уу, ${order.customerName}. Захиалгын дугаараа хэлээд бараагаа салон дээрээс аваарай.`, [
         ...orderRows(order),
-        ...(order.delivery ? [] : [['Салоны хаяг', salonInfo.details.location]]),
+        ...(order.delivery && !order.gift ? [] : [['Салоны хаяг', salonInfo.details.location]]),
         ['Утас', salonInfo.details.bookingPhone],
       ], receipt),
     }),
@@ -149,10 +159,10 @@ export async function sendProductOrderSalonEmails(order) {
     salonEmails().map((to) =>
       sendEmail({
         to,
-        subject: `Бүтээгдэхүүний шинэ захиалга: ${order.orderId}`,
-        ...render('Бүтээгдэхүүний шинэ захиалга', [
+        subject: `${order.gift ? 'Бэлгийн карт зарагдлаа' : 'Бүтээгдэхүүний шинэ захиалга'}: ${order.orderId}`,
+        ...render(order.gift ? 'Бэлгийн карт зарагдлаа' : 'Бүтээгдэхүүний шинэ захиалга', [
           'Төлбөр QPay-ээр төлөгдсөн.',
-          order.delivery ? 'ХҮРГЭЛТТЭЙ захиалга.' : 'Үйлчлүүлэгч салон дээрээс авна.',
+          order.gift ? 'Карт админы «Бэлгийн карт» хэсэгт бүртгэгдсэн.' : order.delivery ? 'ХҮРГЭЛТТЭЙ захиалга.' : 'Үйлчлүүлэгч салон дээрээс авна.',
           order.payment.paidLate && 'АНХААР: төлбөр хугацаа дууссаны дараа орж ирсэн, үлдэгдлээ шалгана уу.',
         ].filter(Boolean).join(' '), [
           ['Нэр', order.customerName],

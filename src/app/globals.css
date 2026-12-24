@@ -27,6 +27,11 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
+  /* The violet of the lotus in the logo */
+  --color-lilac: #ece6f4;
+  --color-lilac-soft: #f7f4fa;
+  --color-violet: #75528a;
+
   /* Small and body text about 2px larger than Tailwind's defaults, for easier reading */
   --text-xs: 0.875rem;
   --text-xs--line-height: calc(1.25 / 0.875);
@@ -39,6 +44,15 @@
   --text-xl: 1.375rem;
   --text-xl--line-height: calc(1.875 / 1.375);
 }
+
+@theme inline {
+  --font-display: var(--font-prata), Georgia, serif;
+}
+
+/* A photo under an arch. The height of the curve is half the width: 50% x width / height */
+@utility arch-3/4 { border-radius: 50% 50% 1.5rem 1.5rem / 37.5% 37.5% 1.5rem 1.5rem; aspect-ratio: 3 / 4; }
+@utility arch-4/5 { border-radius: 50% 50% 1.5rem 1.5rem / 40% 40% 1.5rem 1.5rem; aspect-ratio: 4 / 5; }
+@utility arch-1/2 { border-radius: 50% 50% 1.5rem 1.5rem / 25% 25% 1.5rem 1.5rem; aspect-ratio: 1 / 2; }
 
 @layer base {
   :root {
@@ -101,3 +115,6 @@
     font-family: Museosans-300, LucidaSansStd, "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
 }
+.nav-progress { animation: nav-progress 8s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+@keyframes nav-progress { from { transform: scaleX(0.05); } to { transform: scaleX(0.95); } }
+@media (prefers-reduced-motion: reduce) { .nav-progress { animation: none; } }

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown, Clock } from 'lucide-react';
 import BookButton from '@/components/services/BookButton';
+import RatingLine from '@/components/reviews/RatingLine';
 import { formatMoney } from '@/lib/formatters';
 import { useT } from '@/components/LangProvider';
 
@@ -16,7 +18,8 @@ function Service({ service }) {
   const long = description.length > LONG_TEXT;
   return (
     <li className="flex flex-col rounded-2xl border border-border bg-card p-5">
-      <h3 className="text-lg leading-snug font-bold text-pretty">{t(service.name)}</h3>
+      <h3 className="text-lg leading-snug font-bold text-pretty"><Link href={`/services/${service.id}`} className="hover:text-primary">{t(service.name)}</Link></h3>
+      <RatingLine rating={service.rating} className="mt-1" />
       {service.description && (
         <p className={`mt-1 text-base leading-relaxed text-muted-foreground ${long && !open ? 'line-clamp-2' : ''}`}>{description}</p>
       )}
@@ -54,19 +57,19 @@ function Group({ group }) {
 }
 
 /** One category at a time keeps the page short. */
-export default function ServiceTabs({ groups }) {
+export default function ServiceTabs({ groups, type }) {
   const t = useT();
-  const [active, setActive] = useState(groups[0]?.key);
+  const [active, setActive] = useState((groups.find((g) => g.key === type) || groups[0])?.key);
   return (
     <>
-      <div className="mt-10 mb-8 flex flex-wrap gap-2 md:mt-12" role="group" aria-label={t('Үйлчилгээний төрөл')}>
+      <div className="mt-10 mb-8 flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:flex-wrap md:mt-12" role="group" aria-label={t('Үйлчилгээний төрөл')}>
         {groups.map((g) => (
           <button
             key={g.key}
             type="button"
             aria-pressed={g.key === active}
             onClick={() => setActive(g.key)}
-            className={`h-12 cursor-pointer rounded-full px-5 text-base font-bold transition-colors ${
+            className={`h-12 shrink-0 cursor-pointer rounded-full px-5 whitespace-nowrap text-base font-bold transition-colors ${
               g.key === active ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground hover:bg-primary/10'
             }`}
           >

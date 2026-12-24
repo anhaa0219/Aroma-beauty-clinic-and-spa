@@ -30,13 +30,13 @@ export default function useShopOrders() {
     };
   }, [load]);
 
-  const setStatus = async (orderId, status) => {
+  const setStatus = async (orderId, status, extra) => {
     setSaving(orderId);
     try {
       const res = await fetch('/api/admin/orders', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId, status }),
+        body: JSON.stringify({ orderId, status, ...extra }),
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.error);

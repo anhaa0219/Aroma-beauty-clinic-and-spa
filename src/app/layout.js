@@ -1,4 +1,4 @@
-import { Montserrat } from 'next/font/google';
+import { Montserrat, Prata } from 'next/font/google';
 import './globals.css'; // Make sure this path matches where your globals.css is!
 
 // Load Montserrat and explicitly tell it to support Mongolian Cyrillic
@@ -7,6 +7,9 @@ const montserrat = Montserrat({
   variable: '--font-sans', // This hooks into Tailwind's font-sans
   display: 'swap',
 });
+
+// Headings. Prata has the Mongolian Ө and Ү
+const prata = Prata({ weight: '400', subsets: ['latin', 'cyrillic', 'cyrillic-ext'], variable: '--font-prata', display: 'swap' });
 
 const SITE_URL = 'https://aromaspa.mn';
 const DESCRIPTION =
@@ -19,7 +22,7 @@ export const metadata = {
     template: '%s | Aroma Spa',
   },
   description: DESCRIPTION,
-  alternates: { canonical: '/' },
+  alternates: { canonical: './' }, // each page's own address
   openGraph: {
     type: 'website',
     locale: 'mn_MN',
@@ -35,7 +38,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="mn">
       {/* Apply the font variable and smooth antialiasing to the whole app */}
-      <body className={`${montserrat.variable} font-sans antialiased`}>
+      <body className={`${montserrat.variable} ${prata.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

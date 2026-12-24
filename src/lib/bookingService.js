@@ -8,6 +8,7 @@ import {
   WORKER_COUNT,
   computeSlots,
   describeItems,
+  findService,
   isValidDate,
   normalizeItems,
   parseItems,
@@ -16,6 +17,7 @@ import {
   toTime,
 } from '@/lib/schedule';
 import { normalizeEmail, normalizePhone } from '@/lib/loyalty';
+import { isBookedOnline } from '@/lib/serviceCategories';
 import { listServices } from '@/lib/serviceStore';
 
 // Anti-abuse: one phone or email can hold at most this many upcoming active (unpaid) online bookings
@@ -111,9 +113,9 @@ export async function createBooking({
     return fail(400, `Invalid treatments (max ${WORKER_COUNT} people), date or time`);
   }
   const order = describeItems(validItems, services);
-  // Treatments without a fixed price can't be paid online
-  if (awaitPayment && order.lines.some((l) => !l.price)) {
-    return fail(400, 'Энэ үйлчилгээний үнийг салонтой утсаар холбогдож лавлана уу.');
+  // Clinic treatments and those without a fixed price are booked by phone
+  if (awaitPayment && !validItems.every((i) => isBookedOnline(findService(i.serviceId, services)))) {
+    return fail(400, 'Энэ үйлчилгээг утсаар захиална уу.');
   }
 
   await connectToDatabase();

@@ -1,5 +1,5 @@
 const BASE = 'https://aromaspa.mn';
-const PATHS = ['', '/services', '/socheck', '/clinic', '/shop', '/about', '/contact', '/booking'];
+const PATHS = ['', '/services', '/socheck', '/clinic', '/shop', '/gift', '/find', '/about', '/contact', '/booking', '/terms'];
 
 export default function sitemap() {
   return PATHS.map((path) => ({

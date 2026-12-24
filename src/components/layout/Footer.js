@@ -10,6 +10,7 @@ const QUICK_LINKS = [
   { name: 'SoCheck', path: '/socheck' },
   { name: 'Клиник', path: '/clinic' },
   { name: 'Бүтээгдэхүүн', path: '/shop' },
+  { name: 'Бэлгийн карт', path: '/gift' },
   { name: 'Бидний тухай', path: '/about' },
   { name: 'Холбоо барих', path: '/contact' },
 ];
@@ -18,12 +19,12 @@ const ACCOUNT_LINKS = [
   { name: 'Цаг захиалах', path: '/booking' },
   { name: 'Миний бүртгэл', path: '/account' },
   { name: 'Loyalty Member', path: '/account' },
+  { name: 'Үйлчилгээний нөхцөл', path: '/terms' },
 ];
 
 function ColumnTitle({ children }) {
   return (
-    <h4 className="flex items-center gap-2 text-[13px] font-bold tracking-[0.25em] uppercase text-amber-300 mb-5">
-      <span className="w-4 h-px bg-amber-300/70" />
+    <h4 className="flex items-center gap-2 text-base font-bold text-amber-300 mb-3">
       {children}
     </h4>
   );
@@ -33,7 +34,7 @@ function FooterLink({ href, children }) {
   return (
     <Link
       href={href}
-      className="group inline-flex items-center gap-1 text-sm text-white/70 hover:text-white transition-colors"
+      className="group inline-flex min-h-11 items-center gap-1 text-base text-white/80 md:min-h-8 hover:text-white transition-colors"
     >
       {children}
       <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
@@ -63,10 +64,10 @@ export default async function Footer() {
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-sm p-6 md:p-10 mb-14 md:mb-20 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-amber-300/20 blur-2xl" />
           <div className="relative">
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+            <p className="inline-flex items-center gap-2 text-base font-semibold text-amber-300">
               <Sparkles className="w-4 h-4" /> Aroma Beauty Clinic & Spa
             </p>
-            <h3 className="text-2xl md:text-4xl font-extrabold tracking-tight mt-3">{t('Өөртөө цаг гаргаарай')}</h3>
+            <h3 className="mt-3 font-display text-3xl md:text-4xl">{t('Танд тохирох цагаа сонгоорой')}</h3>
             <p className="text-white/70 mt-2 max-w-xl">{t('Онлайнаар хэдхэн алхмаар цагаа захиалж, үйлчилгээ бүрээрээ Loyalty Member болоход ойртоорой.')}</p>
           </div>
           <div className="relative flex flex-col sm:flex-row gap-3 shrink-0">
@@ -97,7 +98,7 @@ export default async function Footer() {
           {/* Explore */}
           <div className="md:col-span-4 lg:col-span-2">
             <ColumnTitle>{t('Цэс')}</ColumnTitle>
-            <ul className="space-y-3">
+            <ul>
               {QUICK_LINKS.map((link) => (
                 <li key={link.path}>
                   <FooterLink href={link.path}>{t(link.name)}</FooterLink>
@@ -109,7 +110,7 @@ export default async function Footer() {
           {/* Account */}
           <div className="md:col-span-3 lg:col-span-2">
             <ColumnTitle>{t('Захиалга')}</ColumnTitle>
-            <ul className="space-y-3">
+            <ul>
               {ACCOUNT_LINKS.map((link) => (
                 <li key={link.name}>
                   <FooterLink href={link.path}>{t(link.name)}</FooterLink>
@@ -143,10 +144,21 @@ export default async function Footer() {
                     <Clock className="w-4 h-4 text-amber-300" />
                   </span>
                   <span className="text-sm leading-tight">
-                    <span className="block text-[13px] text-white/50">{t('Өдөр бүр')}</span>
+                    <span className="block text-sm text-white/70">{t('Өдөр бүр')}</span>
                     <span className="font-semibold tabular-nums">{details.workingHours}</span>
                   </span>
                 </div>
+              </li>
+              <li>
+                <a
+                  href={details.facebook}
+                  target="_blank"
+                  rel="noopener"
+                  className="flex items-center gap-3 rounded-2xl bg-white/[0.05] border border-white/10 p-3 hover:bg-white/10 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 text-lg font-extrabold text-amber-300" aria-hidden>f</span>
+                  <span className="text-sm text-white/80">Facebook</span>
+                </a>
               </li>
               <li>
                 <a
@@ -165,9 +177,9 @@ export default async function Footer() {
 
         {/* --- BOTTOM BAR --- */}
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-white/50 tracking-wide text-center md:text-left">
+          <p className="text-sm text-white/70 text-center md:text-left">
             &copy; {new Date().getFullYear()}{' '}{t('Aroma Beauty Clinic & Spa. Бүх эрх хуулиар хамгаалагдсан.')}</p>
-          <span className="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-white/[0.06] border border-white/10 text-xs text-white/60">
+          <span className="inline-flex items-center gap-2 h-8 px-4 rounded-full bg-white/[0.06] border border-white/10 text-sm text-white/70">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />{t('Төлбөрийн найдвартай үйлчилгээ')}{' '}<b className="text-white tracking-widest">QPAY</b>
           </span>
         </div>

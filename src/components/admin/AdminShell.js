@@ -1,9 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { House, LogOut, Megaphone, Package, ShoppingBag, Sparkles } from 'lucide-react';
+import { Ellipsis, Gift, House, LogOut, Megaphone, Package, ShoppingBag, Sparkles, Star, Undo2 } from 'lucide-react';
 
 const LINKS = [
   { path: '/admin', label: 'Нүүр', short: 'Нүүр', Icon: House },
@@ -11,12 +12,20 @@ const LINKS = [
   { path: '/admin/products', label: 'Бараа', short: 'Бараа', Icon: ShoppingBag },
   { path: '/admin/services', label: 'Үйлчилгээ', short: 'Үйлчилгээ', Icon: Sparkles },
   { path: '/admin/news', label: 'Мэдээ', short: 'Мэдээ', Icon: Megaphone },
+  { path: '/admin/reviews', label: 'Сэтгэгдэл', short: 'Сэтгэгдэл', Icon: Star },
+  { path: '/admin/refunds', label: 'Мөнгө буцаалт', short: 'Буцаалт', Icon: Undo2 },
+  { path: '/admin/gifts', label: 'Бэлгийн карт', short: 'Бэлгийн карт', Icon: Gift },
 ];
+const ON_BAR = 4; // links on the phone's bottom bar; the rest open from "Бусад"
+
+const barItem = (active) =>
+  `flex h-16 min-w-12 flex-auto flex-col items-center justify-center gap-1 text-[13px] ${active ? 'font-bold text-primary' : 'font-medium text-muted-foreground'}`;
 
 /** The frame around every admin page: a side menu on computers, a bottom bar on phones. */
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [more, setMore] = useState(false);
 
   const logout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
@@ -61,19 +70,26 @@ export default function AdminShell({ children }) {
           <LogOut className="h-5 w-5" />
         </button>
       </header>
-      <nav aria-label="Админ цэс" className="fixed inset-x-0 bottom-0 z-40 flex justify-between border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {LINKS.map(({ path, short, Icon }) => (
-          <Link
-            key={path}
-            href={path}
-            aria-current={pathname === path ? 'page' : undefined}
-            className={`flex h-16 min-w-12 flex-auto flex-col items-center justify-center gap-1 text-[13px] ${
-              pathname === path ? 'font-bold text-primary' : 'font-medium text-muted-foreground'
-            }`}
-          >
+      {more && (
+        <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMore(false)}>
+          <nav aria-label="Бусад цэс" className="absolute inset-x-0 bottom-16 rounded-t-3xl bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            {LINKS.slice(ON_BAR).map(({ path, label, Icon }) => (
+              <Link key={path} href={path} className={`flex h-14 items-center gap-4 rounded-xl px-4 text-lg ${pathname === path ? 'bg-primary/10 font-bold text-primary' : 'font-medium'}`}>
+                <Icon className="h-6 w-6" /> {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
+      <nav aria-label="Админ цэс" className="fixed inset-x-0 bottom-0 z-50 flex justify-between border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {LINKS.slice(0, ON_BAR).map(({ path, short, Icon }) => (
+          <Link key={path} href={path} onClick={() => setMore(false)} aria-current={pathname === path ? 'page' : undefined} className={barItem(pathname === path)}>
             <Icon className="h-6 w-6" /> {short}
           </Link>
         ))}
+        <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className={`cursor-pointer ${barItem(more || LINKS.slice(ON_BAR).some((l) => l.path === pathname))}`}>
+          <Ellipsis className="h-6 w-6" /> Бусад
+        </button>
       </nav>
 
       <main className="px-4 pt-6 pb-28 lg:ml-64 lg:px-8 lg:py-8">

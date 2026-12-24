@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, MapPin, Phone } from 'lucide-react';
 import EbarimtReceipt from '@/components/booking/EbarimtReceipt';
+import GiftCard from '@/components/gift/GiftCard';
 import OrderLines from '@/components/shop/OrderLines';
 import { salonInfo } from '@/lib/data';
 import { formatMoney } from '@/lib/formatters';
@@ -37,12 +38,16 @@ function SuccessContent() {
     <div className="mx-auto max-w-lg px-4 py-12 md:py-16">
       <div className="text-center">
         <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-600" strokeWidth={1.75} />
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-balance">{t('Төлбөр төлөгдлөө')}</h1>
+        <h1 className="mt-4 font-display text-4xl text-balance">{t('Төлбөр төлөгдлөө')}</h1>
         <p className="mt-2 text-pretty text-muted-foreground">
-          {order.delivery
+          {order.gift
+            ? t('Картны зургийг хадгалж аваад хайртай хүндээ илгээгээрэй. Салон дээр кодоо хэлж ашиглана.')
+            : order.delivery
             ? t('Бид тантай утсаар холбогдож барааг хүргэж өгнө.')
             : t('Салон дээр ирээд захиалгын дугаараа хэлж бараагаа аваарай.')}</p>
       </div>
+
+      {order.gift && <GiftCard t={t} {...order.gift} className="mt-8" />}
 
       <div className="mt-8 rounded-3xl border border-border bg-card p-6 sm:p-8">
         <p className="text-center text-sm text-muted-foreground">{t('Захиалгын дугаар')}</p>
@@ -52,7 +57,7 @@ function SuccessContent() {
             ? t('Дугаараа хадгалж аваарай. И-баримт бэлэн болмогц хамт нь имэйлээр илгээнэ.')
             : t('Дугаар, и-баримтыг имэйлээр тань илгээлээ.')}
         </p>
-        <OrderLines items={order.items} delivery={order.delivery} />
+        {!order.gift && <OrderLines items={order.items} delivery={order.delivery} />}
         <div className="mt-6 mb-6 flex items-baseline justify-between border-t border-border pt-5">
           <span className="text-muted-foreground">{t('Төлсөн дүн')}</span>
           <span className="text-2xl font-extrabold tabular-nums">{formatMoney(order.price)}</span>

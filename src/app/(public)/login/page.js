@@ -91,16 +91,13 @@ function LoginContent() {
   };
 
   return (
-    <div className="relative overflow-hidden min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-amber-300/20 rounded-full blur-3xl" />
-
-      <div className="relative w-full max-w-md bg-card/80 backdrop-blur-xl border border-border rounded-3xl shadow-2xl p-8 md:p-10">
+    <div className="min-h-[70vh] bg-lilac-soft flex items-center justify-center px-4 py-16">
+      <div className="relative w-full max-w-md bg-card rounded-3xl p-6 sm:p-8 md:p-10">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+          <div className="w-16 h-16 mx-auto rounded-full bg-lilac text-violet flex items-center justify-center mb-4">
             {step === 'email' ? <Mail className="w-8 h-8" /> : <MailOpen className="w-8 h-8" />}
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
+          <h1 className="font-display text-4xl text-balance">
             {step === 'email' ? t('Нэвтрэх') : t('Код оруулах')}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
@@ -152,7 +149,7 @@ function LoginContent() {
             className="space-y-5"
           >
             {devCode && (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">{t('Туршилтын горим (имэйл тохируулаагүй): код')}{' '}<b className="tracking-widest">{devCode}</b>
+              <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-center">{t('Туршилтын горим (имэйл тохируулаагүй): код')}{' '}<b className="tracking-widest">{devCode}</b>
               </p>
             )}
             <input
@@ -178,7 +175,7 @@ function LoginContent() {
             >
               {busy ? t('Шалгаж байна...') : t('Нэвтрэх')}
             </button>
-            <p className="text-xs text-muted-foreground text-center">{t('Имэйл ирэхгүй бол Spam хавтсаа шалгана уу.')}</p>
+            <p className="text-sm text-muted-foreground text-center">{t('Имэйл ирэхгүй бол Spam хавтсаа шалгана уу.')}</p>
             <div className="flex items-center justify-between text-sm">
               <button
                 type="button"
@@ -201,7 +198,7 @@ function LoginContent() {
           </form>
         )}
 
-        <div className="mt-8 pt-6 border-t border-border flex items-start gap-3 text-xs text-muted-foreground">
+        <div className="mt-8 pt-6 border-t border-border flex items-start gap-3 text-sm text-muted-foreground">
           <Crown className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
           <p>{t('3 сая ₮-өөс дээш үйлчилгээ авбал 6 сар, 10 сая ₮ бол 12 сарын Loyalty Member эрх автоматаар нээгдэнэ.')}</p>
         </div>

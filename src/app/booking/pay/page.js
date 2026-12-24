@@ -60,14 +60,14 @@ function PayContent() {
             </span>
           </p>
           {booking.ebarimt?.type === 'COMPANY' && (
-            <p className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
+            <p className="inline-flex items-center gap-1.5 mt-2 text-sm font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
               <Building2 className="w-3.5 h-3.5" />{' '}{t('И-баримт:')}{' '}{t('Байгууллага {0}', booking.ebarimt.register)}
             </p>
           )}
         </div>
       )}
       <QpayPayment orderId={orderId} token={token} onPaid={onPaid} onRestart={() => router.push(restartUrl)} />
-      <p className="text-center text-xs text-muted-foreground mt-6">{t('Захиалгын дугаар:')}{' '}<span className="font-mono font-semibold text-foreground">{orderId}</span>
+      <p className="text-center text-sm text-muted-foreground mt-6">{t('Захиалгын дугаар:')}{' '}<span className="font-mono font-semibold text-foreground">{orderId}</span>
       </p>
     </div>
   );

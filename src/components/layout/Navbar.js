@@ -3,11 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowRight, Crown, Menu, UserRound, X } from 'lucide-react';
+import { ArrowRight, Crown, Gift, Menu, UserRound, X } from 'lucide-react';
 import useCustomer from '@/hooks/useCustomer';
 import Logo from '@/components/layout/Logo';
+import NavProgress from '@/components/layout/NavProgress';
+import { CART_ON } from '@/lib/features';
+import CartLink from '@/components/shop/CartLink';
 import { rememberLang } from '@/lib/i18n';
 import { useT } from '@/components/LangProvider';
+
+const GIFT = { name: 'Бэлгийн карт', path: '/gift' }; // an icon on computers, a line in the phone menu
 
 const NAV_LINKS = [
   { name: 'Үйлчилгээ', path: '/services' },
@@ -114,20 +119,21 @@ export default function Navbar() {
   const isActive = (path) => pathname === path || pathname?.startsWith(`${path}/`);
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-lg border-b border-border/40 shadow-sm">
-      <div className="max-w-[90rem] min-[1700px]:max-w-[100rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-4">
+    <nav className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-lg border-b border-border/40 shadow-sm">
+      <NavProgress />
+      <div className="max-w-[90rem] min-[1700px]:max-w-[100rem] mx-auto h-16 md:h-20 px-4 md:px-6 flex items-center justify-between gap-1 min-[23rem]:gap-4">
         {/* Brand Logo */}
-        <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="shrink-0 hover:opacity-80 transition-opacity">
+        <Link href="/" onClick={closeMenu} aria-label="Aroma Beauty Clinic & Spa" className="shrink-0 hover:opacity-80 transition-opacity xl:flex-1">
           <Logo />
         </Link>
 
         {/* --- DESKTOP LINKS --- */}
-        <div className="hidden xl:flex items-center gap-2 min-[106.25rem]:gap-5">
+        <div className="hidden xl:flex items-center gap-1 min-[106.25rem]:gap-3">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.path}
               href={link.path}
-              className={`h-10 inline-flex items-center px-3 2xl:px-4 rounded-full text-[15px] 2xl:text-base font-medium whitespace-nowrap transition-colors ${
+              className={`h-10 inline-flex items-center px-2.5 min-[84rem]:px-3 rounded-full text-[15px] min-[90rem]:text-base min-[106.25rem]:text-[17px] font-medium whitespace-nowrap transition-colors ${
                 isActive(link.path)
                   ? 'bg-primary/10 text-primary font-semibold'
                   : 'text-foreground/75 hover:text-primary hover:bg-primary/5'
@@ -139,15 +145,20 @@ export default function Navbar() {
         </div>
 
         {/* --- DESKTOP ACTIONS --- */}
-        <div className="hidden xl:flex items-center gap-2 shrink-0">
+        <div className="hidden xl:flex flex-1 items-center justify-end gap-2 shrink-0">
           <LangSwitch />
+          <Link href={GIFT.path} aria-label={t(GIFT.name)} title={t(GIFT.name)} className={`hidden h-10 w-10 min-[84rem]:inline-flex items-center justify-center rounded-full transition-colors hover:bg-primary/5 hover:text-primary ${isActive(GIFT.path) ? 'bg-primary/10 text-primary' : 'text-violet'}`}>
+            <Gift className="h-5 w-5" />
+          </Link>
+          {CART_ON && <CartLink />}
           <AccountLink customer={customer} compact />
           <BookNowButton />
         </div>
 
         {/* --- MOBILE: language, menu --- */}
-        <div className="flex items-center gap-2 xl:hidden">
+        <div className="flex items-center min-[23rem]:gap-2 xl:hidden">
         <LangSwitch />
+        {CART_ON && <CartLink onClick={closeMenu} />}
         <button
           className="w-10 h-10 inline-flex items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors"
           onClick={() => setIsMobileMenuOpen((open) => !open)}
@@ -161,9 +172,9 @@ export default function Navbar() {
 
       {/* --- MOBILE MENU --- */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-border/50 shadow-xl px-4 pb-6 pt-2 animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="xl:hidden absolute top-full left-0 w-full bg-background border-b border-border/50 shadow-xl px-4 pb-6 pt-2 max-h-[calc(100dvh-4rem)] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+            {[...NAV_LINKS, GIFT].map((link) => (
               <Link
                 key={link.path}
                 href={link.path}

@@ -11,3 +11,6 @@ export const SERVICE_CATEGORIES = [
 ];
 
 export const isClinicCategory = (key) => SERVICE_CATEGORIES.find((c) => c.key === key)?.page === 'clinic';
+
+/** Paid and booked on the site. Clinic treatments, and those without a fixed price, are booked by phone. */
+export const isBookedOnline = (service) => service.price > 0 && !isClinicCategory(service.category);

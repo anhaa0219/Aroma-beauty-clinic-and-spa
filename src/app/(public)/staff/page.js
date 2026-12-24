@@ -65,7 +65,7 @@ const staffList = [
 export default function StaffPage() {
   return (
     <div className="flex flex-col items-center py-12 px-4 max-w-6xl mx-auto text-foreground">
-      <h1 className="text-4xl font-extrabold tracking-tight mb-10 text-primary">Манай баг хамт олон</h1>
+      <h1 className="font-display text-4xl mb-10 text-primary">Манай баг хамт олон</h1>
       
       <div className="flex flex-col gap-10 w-full max-w-4xl">
         {staffList.map((staff) => (

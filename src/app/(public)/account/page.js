@@ -29,12 +29,12 @@ function BookingItem({ booking }) {
   return (
     <div className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border">
       <div className="w-14 text-center shrink-0">
-        <p className="text-xs text-muted-foreground">{booking.date.slice(5).replace('-', '/')}</p>
+        <p className="text-sm text-muted-foreground">{booking.date.slice(5).replace('-', '/')}</p>
         <p className="text-lg font-extrabold text-primary tabular-nums">{booking.time}</p>
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-foreground truncate">{itemsText(booking, t)}</p>
-        <p className="text-xs text-muted-foreground flex items-center gap-2">
+        <p className="text-sm text-muted-foreground flex items-center gap-2">
           {formatDate(booking.date, t.lang)}
           <span className="inline-flex items-center gap-1">
             <Users className="w-3 h-3" /> {booking.people || 1}
@@ -244,7 +244,7 @@ function AccountContent() {
             )}
           </div>
           {!user.phone && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+            <p className="text-sm text-muted-foreground flex items-center gap-1.5">
               <Lock className="w-3 h-3" />{' '}{t('Хадгалсны дараа дугаараа өөрчлөх бол салонтой холбогдоно уу.')}</p>
           )}
           {setupError && <p className="text-sm text-rose-600 font-medium">{setupError}</p>}
@@ -301,7 +301,7 @@ function AccountContent() {
               }`}
             >
               {x.label}
-              <span className={`ml-1.5 text-xs ${tab === x.key ? 'opacity-80' : 'opacity-60'}`}>{x.list.length}</span>
+              <span className={`ml-1.5 text-sm ${tab === x.key ? 'opacity-80' : 'opacity-60'}`}>{x.list.length}</span>
             </button>
           ))}
         </div>
@@ -319,7 +319,7 @@ function AccountContent() {
         )}
 
         {tab === 'completed' && completed.length > 0 && (
-          <p className="text-xs text-muted-foreground text-right">{t('Нийт үйлчилгээ авсан дүн:')}{' '}<b className="text-foreground">{formatMoney(loyalty.totalSpend)}</b>
+          <p className="text-sm text-muted-foreground text-right">{t('Нийт үйлчилгээ авсан дүн:')}{' '}<b className="text-foreground">{formatMoney(loyalty.totalSpend)}</b>
           </p>
         )}
       </section>

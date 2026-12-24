@@ -160,7 +160,7 @@ export default function QpayPayment({
     <div className="bg-card border border-border rounded-3xl shadow-xl overflow-hidden">
       {/* Amount + countdown */}
       <div className="bg-linear-to-br from-[#0b3d47] via-primary to-[#0b3d47] text-white p-6 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{t('QPay-ээр төлөх')}</p>
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-amber-300">{t('QPay-ээр төлөх')}</p>
         <p className="text-4xl font-extrabold tabular-nums mt-2">{formatMoney(invoice.amount)}</p>
         <p
           className={`inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-sm font-bold tabular-nums ${
@@ -169,7 +169,7 @@ export default function QpayPayment({
         >
           <Timer className="w-4 h-4" /> {mmss(left)}
         </p>
-        <p className="text-xs text-white/70 mt-2">{holdText || t('Энэ хугацаанд таны цагийг барьж байна')}</p>
+        <p className="text-sm text-white/70 mt-2">{holdText || t('Энэ хугацаанд таны цагийг барьж байна')}</p>
       </div>
 
       <div className="p-6 md:p-8">
@@ -202,7 +202,7 @@ export default function QpayPayment({
 
         {banks.length > 0 && (
           <div className="hidden md:block mt-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3 text-center">{t('Дэмжигдэх банкууд')}</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 text-center">{t('Дэмжигдэх банкууд')}</p>
             <BankGrid banks={banks} />
           </div>
         )}
@@ -227,7 +227,7 @@ export default function QpayPayment({
           >{t('🧪 Туршилт: төлсөн болгох (sandbox)')}</button>
         )}
 
-        <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground mt-4">
+        <p className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground mt-4">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{' '}{t('Төлбөр QPay-ээр аюулгүй дамжина')}</p>
       </div>
     </div>

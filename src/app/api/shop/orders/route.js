@@ -1,33 +1,17 @@
-import { randomInt } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { ebarimtChoice } from '@/lib/ebarimt';
 import { normalizeEmail, normalizePhone } from '@/lib/loyalty';
 import { publicBooking } from '@/lib/paymentService';
-import { MAX_PRODUCT_QUANTITY } from '@/lib/products';
+import { MAX_PRODUCT_QUANTITY, deliveryFeeFor } from '@/lib/products';
 import { PAYMENT_HOLD_MINUTES } from '@/lib/schedule';
 import { paymentToken } from '@/lib/session';
-import { getProduct, getShopSettings, heldQuantities } from '@/lib/shopService';
+import { createProductOrder, getProduct, getShopSettings, heldQuantities, tooManyUnpaid } from '@/lib/shopService';
 import Product from '@/models/Product';
 import ProductOrder from '@/models/ProductOrder';
 
-const MAX_UNPAID_PER_PHONE = 5;
 const fail = (status, error) => NextResponse.json({ success: false, error }, { status });
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
-
-// PRD-7K4M9X: easy to read out over the phone (no 0/O, 1/I/L). Uniqueness is enforced by the database.
-const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-const newOrderCode = () => `PRD-${Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('')}`;
-
-async function createWithUniqueCode(fields) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await ProductOrder.create({ ...fields, orderId: newOrderCode() });
-    } catch (error) {
-      if (error.code !== 11000 || attempt >= 5) throw error;
-    }
-  }
-}
 
 // POST { customerName, customerPhone, customerEmail, items: [{ productId, quantity }],
 //        delivery?: { address }, ebarimt? }  (no delivery = picked up at the salon)
@@ -43,12 +27,12 @@ export async function POST(req) {
     if (!customerEmail) return fail(400, 'Имэйл хаягаа зөв бичнэ үү');
 
     let delivery;
-    if (body.delivery) {
-      const settings = await getShopSettings();
+    const settings = body.delivery && (await getShopSettings());
+    if (settings) {
       const address = text(body.delivery.address).slice(0, 300);
       if (!settings.deliveryEnabled) return fail(400, 'Одоогоор хүргэлт хийхгүй байна. Салон дээрээс авна уу.');
       if (address.length < 10) return fail(400, 'Хүргүүлэх хаягаа дэлгэрэнгүй бичнэ үү');
-      delivery = { address, fee: settings.deliveryFee };
+      delivery = { address };
     }
 
     const items = [];
@@ -63,28 +47,25 @@ export async function POST(req) {
       items.push({ productId: product.id, name: product.name, price: product.price, quantity, image: product.image, taxCode: product.taxCode || undefined });
     }
     if (!items.length) return fail(400, 'Бараагаа сонгоно уу');
+    const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    if (delivery) delivery.fee = deliveryFeeFor(settings, subtotal);
 
     const ebarimt = ebarimtChoice(body.ebarimt);
     if (!ebarimt.ok) return fail(400, ebarimt.error);
 
     await connectToDatabase();
-    const unpaid = await ProductOrder.countDocuments({
-      customerPhone,
-      status: 'AwaitingPayment',
-      holdUntil: { $gt: new Date() },
-    });
-    if (unpaid >= MAX_UNPAID_PER_PHONE) {
+    if (await tooManyUnpaid(customerPhone)) {
       return fail(429, 'Төлөгдөөгүй захиалга олон байна. 15 минутын дараа дахин оролдоно уу.');
     }
 
-    const order = await createWithUniqueCode({
+    const order = await createProductOrder({
       customerName,
       customerPhone,
       customerEmail,
       items,
       delivery,
       summary: items.map((i) => (i.quantity > 1 ? `${i.name} ×${i.quantity}` : i.name)).join(', '),
-      price: items.reduce((sum, i) => sum + i.price * i.quantity, 0) + (delivery?.fee || 0),
+      price: subtotal + (delivery?.fee || 0),
       holdUntil: new Date(Date.now() + PAYMENT_HOLD_MINUTES * 60_000),
       payment: { method: 'qpay', status: 'unpaid' },
       ebarimt: ebarimt.value,

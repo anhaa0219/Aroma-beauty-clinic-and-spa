@@ -1,4 +1,5 @@
 // Server-only: news and promotions
+import { unstable_cache } from 'next/cache';
 import { connectToDatabase } from '@/lib/mongodb';
 import { discountPercent } from '@/lib/products';
 import { formatMoney } from '@/lib/formatters';
@@ -6,6 +7,8 @@ import { LOYALTY_RULES } from '@/lib/loyalty';
 import { salonNow } from '@/lib/schedule';
 import { salonInfo } from '@/lib/data';
 import News from '@/models/News';
+
+export const NEWS_TAG = 'news';
 
 const MAX_ITEMS = 5;
 const MIN_ITEMS = 3;
@@ -16,14 +19,26 @@ const ACTIONS = {
   call: { href: `tel:${salonInfo.details.bookingPhone}`, label: 'Залгах' },
 };
 
+const current = () => ({ archived: { $ne: true }, $or: [{ endsAt: { $in: [null, ''] } }, { endsAt: { $gte: salonNow().date } }] });
+
+/** The line above the menu: the newest promotion, or null. */
+export const getPromoLine = unstable_cache(
+  async () => {
+    await connectToDatabase();
+    const promo = await News.findOne({ ...current(), promo: true }).sort({ createdAt: -1 }).select('title').lean();
+    return promo && { title: promo.title };
+  },
+  ['promo-line', 'v1'],
+  { tags: [NEWS_TAG], revalidate: 300 }
+);
+
 /**
  * What the home page shows: the staff's own items (promotions first, ended ones left out). When there are
  * few, products on sale and the loyalty programme fill the section, so it is never empty.
  */
 export async function homeNews(products) {
   await connectToDatabase();
-  const today = salonNow().date;
-  const written = await News.find({ archived: { $ne: true }, $or: [{ endsAt: { $in: [null, ''] } }, { endsAt: { $gte: today } }] })
+  const written = await News.find(current())
     .sort({ promo: -1, createdAt: -1 })
     .limit(MAX_ITEMS)
     .lean();

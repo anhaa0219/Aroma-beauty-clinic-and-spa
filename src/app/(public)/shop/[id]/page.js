@@ -1,16 +1,23 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
+import StickyAction from '@/components/layout/StickyAction';
+import { CART_ON } from '@/lib/features';
+import AddToCart from '@/components/shop/AddToCart';
 import BuyPanel from '@/components/shop/BuyPanel';
 import Price from '@/components/shop/Price';
+import RatingLine from '@/components/reviews/RatingLine';
+import Reviews from '@/components/reviews/Reviews';
 import ProductPhoto from '@/components/shop/ProductPhoto';
-import { getProduct, getShopSettings } from '@/lib/shopService';
+import { safeRatings } from '@/lib/reviewStore';
+import { getCachedProduct, getCachedShopSettings } from '@/lib/shopService';
+import { formatMoney } from '@/lib/formatters';
 import { getT } from '@/lib/getT';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
-  const product = await getProduct((await params).id);
+  const product = await getCachedProduct((await params).id);
   if (!product) return {};
   const t = await getT();
   return {
@@ -22,9 +29,9 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductPage({ params }) {
   const t = await getT();
-  const product = await getProduct((await params).id);
+  const product = await getCachedProduct((await params).id);
   if (!product) notFound();
-  const settings = await getShopSettings();
+  const [settings, ratings] = await Promise.all([getCachedShopSettings(), safeRatings()]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-20 md:pt-8">
@@ -41,8 +48,9 @@ export default async function ProductPage({ params }) {
 
         <div className="min-w-0">
           <p className="text-sm font-semibold tracking-[0.18em] text-primary empty:hidden">{product.brand}</p>
-          <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-balance lg:text-4xl">{t(product.name)}</h1>
+          <h1 className="mt-2 text-3xl font-display leading-tight text-balance lg:text-4xl">{t(product.name)}</h1>
           <p className="mt-3 text-lg text-pretty text-muted-foreground empty:hidden">{t(product.tagline)}</p>
+          <RatingLine rating={ratings[`product:${product.id}`]} className="mt-3" />
           <div className="mt-6">
             <Price product={product} large />
             <p className="mt-1 text-sm text-muted-foreground">
@@ -50,7 +58,20 @@ export default async function ProductPage({ params }) {
             </p>
           </div>
 
-          <BuyPanel product={product} settings={settings} />
+          <StickyAction
+            bar={product.available > 0 && (
+              <div className="flex items-center justify-between gap-4">
+                <b className="text-xl font-extrabold tabular-nums">{formatMoney(product.price)}</b>
+                {CART_ON ? (
+                  <AddToCart product={{ id: product.id, name: product.name, available: product.available }} />
+                ) : (
+                  <a href="#buy" className="inline-flex h-13 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground">{t('Худалдан авах')}</a>
+                )}
+              </div>
+            )}
+          >
+            <BuyPanel product={product} settings={settings} />
+          </StickyAction>
 
           <p className="mt-10 max-w-prose leading-relaxed text-pretty whitespace-pre-line">{t(product.description)}</p>
 
@@ -63,6 +84,7 @@ export default async function ProductPage({ params }) {
           {product.notice && <p className="mt-6 max-w-prose text-sm text-pretty text-muted-foreground">{t(product.notice)}</p>}
         </div>
       </div>
+      <Reviews kind="product" id={product.id} />
     </div>
   );
 }

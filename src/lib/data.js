@@ -4,6 +4,11 @@ export const salonInfo = {
     bookingPhone: "77454040",
     email: "infoclinic@aromaspa.mn",
     workingHours: "09:00 - 20:00",
+    facebook: "https://www.facebook.com/aromaspa.mn/",
+    map: { // The salon's own place on Google Maps
+      embed: "https://maps.google.com/maps?cid=16922967014953437322&output=embed",
+      directions: "https://www.google.com/maps/dir/?api=1&destination=47.8939328,106.9265072",
+    },
     interiorPhotos: ["/images/interior-1.jpg", "/images/interior-2.jpg"] // You'll add real images to public/images later
   },
   portfolio: [

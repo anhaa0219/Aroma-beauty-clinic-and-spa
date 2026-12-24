@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { ArrowLeft, ChevronRight, Clock, Droplets, Flower2, Phone, Scissors, Search, Smile, Sparkles, Syringe, Waves, Wind } from 'lucide-react';
+import FinderLink from '@/components/finder/FinderLink';
 import { salonInfo } from '@/lib/data';
 import { formatMoney } from '@/lib/formatters';
-import { SERVICE_CATEGORIES } from '@/lib/serviceCategories';
+import { SERVICE_CATEGORIES, isBookedOnline, isClinicCategory } from '@/lib/serviceCategories';
 import { useT } from '@/components/LangProvider';
 
 const ICONS = {
@@ -35,8 +36,7 @@ function ServiceRow({ service, onPick }) {
   );
   const box = 'w-full flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary active:bg-primary/5';
 
-  // No fixed price → nothing to pay online, so the customer calls the salon instead
-  if (!service.price) {
+  if (!isBookedOnline(service)) {
     return (
       <a href={`tel:${salonInfo.details.bookingPhone}`} className={box}>
         {details}
@@ -80,6 +80,7 @@ export default function ServiceStep({ services, category, onCategory, onPick }) 
         />
       </div>
 
+      {!list && <FinderLink short className="mb-4" />}
       {!list && (
         <div className="grid grid-cols-2 gap-3">
           {categories.map(({ key, label, hint }) => {
@@ -95,7 +96,10 @@ export default function ServiceStep({ services, category, onCategory, onPick }) 
                 <Icon className="w-5 h-5" />
               </span>
               <span className="block font-bold leading-tight">{t(label)}</span>
-              <span className="block text-xs text-muted-foreground mt-1">{t(hint)}</span>
+              <span className="block text-sm text-muted-foreground mt-1">{t(hint)}</span>
+              {isClinicCategory(key) && (
+                <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-violet"><Phone className="h-3.5 w-3.5 shrink-0" /> {t('Утсаар')}</span>
+              )}
             </button>
             );
           })}

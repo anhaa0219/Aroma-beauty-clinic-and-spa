@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
+import { NEWS_TAG } from '@/lib/newsStore';
 import News from '@/models/News';
 
 // Login is enforced for /api/admin/* in proxy.js
@@ -34,6 +36,7 @@ export async function POST(req) {
     if (error) return fail(400, error);
     await connectToDatabase();
     await News.create(fields);
+    revalidateTag(NEWS_TAG, { expire: 0 });
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error('Admin news create error:', error);
@@ -49,6 +52,7 @@ export async function PATCH(req) {
     if (error) return fail(400, error);
     await connectToDatabase();
     const item = await News.findOneAndUpdate({ _id: body.id, archived: { $ne: true } }, { $set: fields });
+    revalidateTag(NEWS_TAG, { expire: 0 });
     return item ? NextResponse.json({ success: true }) : fail(404, 'Мэдээ олдсонгүй');
   } catch (error) {
     console.error('Admin news update error:', error);
@@ -62,6 +66,7 @@ export async function DELETE(req) {
     if (!mongoose.isValidObjectId(id)) return fail(400, 'Буруу хүсэлт');
     await connectToDatabase();
     const item = await News.findByIdAndUpdate(id, { $set: { archived: true } });
+    revalidateTag(NEWS_TAG, { expire: 0 });
     return item ? NextResponse.json({ success: true }) : fail(404, 'Мэдээ олдсонгүй');
   } catch (error) {
     console.error('Admin news delete error:', error);

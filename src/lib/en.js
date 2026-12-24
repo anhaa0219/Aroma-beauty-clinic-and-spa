@@ -45,6 +45,7 @@ export const EN = {
   'Уучлаарай, тэр цагийг дөнгөж сая өөр хүн авчихлаа. Өөр цаг сонгоно уу.': 'Sorry, someone has just taken that time. Please choose another one.',
   'Баталгаажуулалт авах, Loyalty эрх хуримтлуулахыг хүсвэл бичээрэй.': 'For a confirmation and to collect Loyalty progress.',
   'Төлбөр төлөх {0} минутын турш таны цагийг барина.': 'We hold your time for {0} minutes while you pay.',
+  'Цагаасаа 24 цагийн өмнө цуцалбал төлбөрийг бүтэн буцаана.': 'Cancel at least 24 hours before your visit for a full refund.',
 
   // Checkout
   'Нэр': 'Name', 'Утасны дугаар': 'Phone number', 'Имэйл': 'Email', '(заавал биш)': '(optional)', 'Нэрээ бичнэ үү': 'Please enter your name',
@@ -90,7 +91,7 @@ export const EN = {
   // Shop
   'Aroma Beauty Clinic & Spa-ийн арьс арчилгааны бүтээгдэхүүн, онлайн дэлгүүр.': 'Skin care products from Aroma Beauty Clinic & Spa, online shop.',
   'Манай мэргэжилтнүүдийн сонгосон арчилгааг гэртээ үргэлжлүүлээрэй.': 'Continue at home with the care our specialists choose.',
-  'QPay-ээр төлж, салоноос эсвэл хүргэлтээр аваарай.': 'Pay with QPay, then collect at the salon or have it delivered.', 'QPay-ээр төлж, салон дээрээс аваарай.': 'Pay with QPay and collect at the salon.',
+  'Онлайнаар төлж, салоноос эсвэл хүргэлтээр аваарай.': 'Pay with QPay, then collect at the salon or have it delivered.', 'QPay-ээр төлж, салон дээрээс аваарай.': 'Pay with QPay and collect at the salon.',
   'Бүтээгдэхүүний талаар салон дээр эсвэл утсаар лавлана уу.': 'Please ask about products at the salon or by phone.', 'Худалдан авах': 'Buy', 'Дууссан': 'Sold out',
   'Үлдэгдэл {0} ширхэг': '{0} in stock', 'Хэрэглэх заавар': 'How to use', 'Одоогоор дууссан байна. Хэзээ ирэхийг': 'Sold out for now. Call', 'дугаараас лавлаарай.': 'to ask when it will be back.',
   'Тоо ширхэг': 'Quantity', 'Хасах': 'Less', 'Нэмэх': 'More', 'Нийт': 'Total', 'Захиалгын дугаар, и-баримт энэ хаягаар очно.': 'Your order number and tax receipt will be sent here.',
@@ -200,6 +201,71 @@ export const EN = {
   'Collagen 10.000 шингэн коллаген': 'Collagen 10.000 liquid collagen', 'Далайн коллагентай, арьсыг дотроос нь тэжээх хүнсний нэмэлт': 'Marine collagen supplement that nourishes the skin from within', 'Хайрцагт 10 тун': '10 doses per box',
   'Амархан уусдаг далайн коллагены пептидийг селен, цайраар баяжуулсан. Арьсны чийгшил, уян хатан байдлыг дэмжиж, үрчлээний харагдацыг багасгахад зориулсан.': 'Easily absorbed marine collagen peptides enriched with selenium and zinc. Made to support hydration and elasticity and to reduce the look of wrinkles.',
   'Өглөөд 1 тунг сайтар сэгсрээд шууд, эсвэл нэг аяга усанд шингэлж ууна.': 'Shake 1 dose well in the morning and drink it as it is or in a glass of water.',
+
+  // Reviews
+  'Үнэлгээ, сэтгэгдэл': 'Ratings and reviews', 'Үйлчлүүлэгчдийн сэтгэгдэл': 'What our customers say', '{0} сэтгэгдэл': '{0} reviews', '{0} од': '{0} stars', '{0} од, {1} сэтгэгдэл': '{0} stars, {1} reviews',
+  'Одоогоор сэтгэгдэл алга. Та хамгийн түрүүнд бичээрэй.': 'No reviews yet. Be the first to write one.', 'Сэтгэгдэл бичих': 'Write a review', 'Сэтгэгдэл': 'Your review',
+  'Хэдэн од өгөх вэ?': 'How many stars?', 'Одоо сонгоно уу': 'Please choose the stars', 'Муу': 'Poor', 'Дунд зэрэг': 'Fair', 'Зүгээр': 'Good', 'Сайн': 'Very good', 'Маш сайн': 'Excellent',
+  'Юу таалагдсан, юуг сайжруулах вэ?': 'What did you like, what could be better?', 'Сайтад харагдахгүй.': 'Not shown on the site.', 'Илгээх': 'Send',
+  'Баярлалаа! Таны сэтгэгдлийг шалгаад удахгүй нийтэлнэ.': 'Thank you! We will check your review and publish it soon.', 'Баталгаажсан худалдан авалт': 'Verified purchase', 'Aroma Spa-ийн хариу': 'Reply from Aroma Spa',
+  'Өнөөдөр олон сэтгэгдэл бичсэн байна. Маргааш дахин оролдоно уу.': 'You have written many reviews today. Please try again tomorrow.', 'Илгээж чадсангүй. Дахин оролдоно уу.': 'Could not send. Please try again.', 'Буруу хүсэлт': 'Invalid request',
+
+  // Gift cards
+  '{0} хүртэл хүчинтэй': 'Valid until {0}', 'Картын нөхцөл': 'Gift card terms',
+  'Карт авсан өдрөөс {0} сарын хугацаанд хүчинтэй.': 'Valid for {0} months from the day of purchase.',
+  'Салон дээр кодоо хэлж, үйлчилгээ эсвэл бараанд ашиглана.': 'Tell us the code at the salon to pay for treatments or products.',
+  'Дүнг хэсэгчлэн ашиглаж болно. Үлдэгдэл хугацаа дуустал картанд хадгалагдана.': 'You can use it in parts. What is left stays on the card until it expires.',
+  'Бэлэн мөнгөөр солихгүй.': 'It cannot be exchanged for cash.',
+  'Бэлгийн картыг одоогоор салон дээрээс авна.': 'Gift cards are currently sold at the salon.',
+  'Бэлгийн картыг одоогоор онлайнаар зарахгүй байна': 'Gift cards are not sold online right now',
+  'Бэлгийн карт': 'Gift cards', 'Бэлгийн карт авах': 'Get a gift card', 'Амралт бэлэглээрэй': 'Give the gift of rest', 'Хайртай хүндээ': 'For someone you love',
+  'Хайртай хүндээ амралт бэлэглээрэй: Aroma бэлгийн карт': 'Give someone you love a rest: Aroma gift cards',
+  'Aroma Spa-ийн бэлгийн картыг онлайнаар аваад тэр дороо илгээгээрэй.': 'Buy an Aroma Spa gift card online and send it right away.',
+  'Бэлгийн картыг онлайнаар аваад тэр дороо илгээнэ. Үйлчилгээ, бүтээгдэхүүний алинд ч ашиглаж болно.': 'Buy a gift card online and send it right away. It can be used for any treatment or product.',
+  'Дүнгээ сонгоод QPay-ээр төлнө.': 'Choose an amount and pay with QPay.', 'Картын код тэр дороо гарна. Зургийг нь хайртай хүндээ илгээнэ.': 'The card code appears at once. Send the picture to someone you love.',
+  'Картын дүн': 'Amount', 'Эсвэл өөр дүн': 'Or another amount', '{0}–{1}, мянгатаар бичнэ үү': '{0} to {1}, in thousands', 'Хэнд бэлэглэх вэ?': 'Who is it for?', 'Хэнд бэлэглэхээ бичнэ үү': 'Please write who it is for',
+  'Мэндчилгээ': 'Message', 'Картын код, и-баримт энэ хаягаар очно.': 'The card code and tax receipt go to this address.', 'Дүнгээ зөв сонгоно уу': 'Please choose a valid amount',
+  'Картны зургийг хадгалж аваад хайртай хүндээ илгээгээрэй. Салон дээр кодоо хэлж ашиглана.': 'Save the picture of the card and send it to someone you love. Tell us the code at the salon to use it.',
+
+  // New home page
+  'Зургийг томоор үзэх': 'See the picture larger', 'Танд юу хэрэгтэй вэ?': 'What do you need today?',
+  'Далайн гаралтай Thalgo арчилгаа, арома массаж, нүүрний үйлчилгээ. Маршал Таунд, өдөр бүр {0}.': 'Marine care by Thalgo, aroma massage and facials. In Marshal Town, every day {0}.',
+
+  // Cart
+  'Сагс': 'Cart', 'Сагс, {0} бараа': 'Cart, {0} items', 'Сагсанд нэмэх': 'Add to cart', '{0}: сагсанд нэмэх': 'Add to cart: {0}', '{0}: сагснаас хасах': 'Remove from cart: {0}', 'Сагсанд нэмлээ': 'Added to cart',
+  'Нэмлээ. Сагс үзэх': 'Added. View cart', 'Сагс хоосон байна': 'Your cart is empty', 'Барааны дүн': 'Products', 'Хамт авахад тохиромжтой': 'Goes well with these',
+  'Дахиад {0}-ийн бараа нэмбэл хүргэлт үнэгүй': 'Add {0} more for free delivery', 'Хүргэлт үнэгүй боллоо': 'You have free delivery',
+
+  // What suits you?
+  'Буцах': 'Back', 'Танд юу тохирох вэ?': 'What suits you?', '3 асуултад хариулаад өөрт тохирох үйлчилгээ, бүтээгдэхүүнээ олоорой.': 'Answer 3 questions and find the treatment and product that suit you.',
+  'Юу сонгохоо мэдэхгүй байна уу?': 'Not sure what to choose?', '3 асуултад хариулаад тохирохыг нь олоорой': 'Answer 3 questions to find what suits you',
+  'Юу хийлгэмээр байна?': 'What would you like?', 'Хэр хугацаатай вэ?': 'How much time do you have?', 'Ямар үнэтэй байвал тохирох вэ?': 'What price suits you?', '{0}-р асуулт, нийт 3': 'Question {0} of 3',
+  'Биеэ амраах': 'Relax my body', 'Арьсаа чийгшүүлэх': 'Moisturise my skin', 'Хуурай, хөндүүрлэсэн арьсанд': 'For dry, tender skin', 'Арьсаа гүн цэвэрлэх': 'Deep-clean my skin', 'Тослог, батгатай, бүдэг арьсанд': 'For oily, blemished or dull skin',
+  'Арьсаа чангалах': 'Firm my skin', 'Залуужуулах арчилгаа': 'Anti-ageing care', 'Үс, хуйхаа арчлах': 'Care for my hair and scalp', 'Гүн цэвэрлэгээ, чийгшүүлэлт': 'Deep cleansing and moisture',
+  '1 цаг хүртэл': 'Up to 1 hour', '1 цаг хагас хүртэл': 'Up to 1.5 hours', 'Хугацаа хамаагүй': 'Any length', '₮130,000 хүртэл': 'Up to ₮130,000', '₮200,000 хүртэл': 'Up to ₮200,000', 'Үнэ хамаагүй': 'Any price',
+  'Танд энэ тохирно': 'This suits you', 'Салон дээр': 'At the salon', 'Гэртээ үргэлжлүүлэх': 'Continue at home', 'Мөн тохирох': 'Also suitable', 'Дахин эхлэх': 'Start again',
+  'Хугацаа, үнэд тань яг таарах нь алга. Хамгийн ойр нь энэ:': 'Nothing fits your time and price exactly. This is the closest:', 'Одоогоор тохирох үйлчилгээ алга. Утсаар зөвлөгөө аваарай:': 'We have no matching treatment right now. Call us for advice:',
+
+  // Terms
+  'Үйлчилгээний нөхцөл': 'Terms of service', 'Цаг захиалга': 'Bookings', 'Цаг өөрчлөх, цуцлах': 'Changing or cancelling', 'Бараа, хүргэлт': 'Products and delivery', 'Хувийн мэдээлэл': 'Your data',
+  'Онлайн захиалга төлбөр төлөгдсөнөөр баталгаажна. Сонгосон цагийг {0} минут хадгална.': 'An online booking is confirmed once paid. Your chosen time is held for {0} minutes.',
+  'Клиникийн үйлчилгээг зөвхөн утсаар захиална: {0}.': 'Clinic treatments are booked by phone only: {0}.',
+  'Цагаасаа 24 цагийн өмнө {0} дугаарт мэдэгдвэл цагийг тань үнэгүй солих эсвэл төлбөрийг бүтэн буцаана.': 'Call {0} at least 24 hours before your time and we will move it for free or refund you in full.',
+  '24 цагаас бага хугацаа үлдсэн бол салонтой утсаар ярьж тохирно уу.': 'With less than 24 hours left, please call the salon to agree on a solution.',
+  'Барааг салон дээрээс захиалгын дугаараа хэлж авна. Хүргэлтийн үнэ захиалах үед харагдана.': 'Pick up products at the salon with your order number. The delivery price is shown when you order.',
+  'Гэмтэлтэй эсвэл буруу бараа ирсэн бол солих эсвэл төлбөрийг буцаана.': 'If a product arrives damaged or is the wrong one, we exchange it or refund you.',
+  'Лац, савлагааг нь нээсэн гоо сайхны бүтээгдэхүүнийг эрүүл ахуйн шалтгаанаар буцааж авахгүй.': 'For hygiene reasons, opened beauty products cannot be returned.',
+  'Кодоо бусдад бүү харуулаарай. Код мэдсэн хүн картыг ашиглах боломжтой.': 'Keep the code private. Anyone who knows it can use the card.',
+  'Таны нэр, утас, имэйл, хүргэлтийн хаягийг зөвхөн захиалга, төлбөр, и-баримт, үйлчилгээнд ашиглана.': 'We use your name, phone, email and delivery address only for bookings, payments, tax receipts and our service to you.',
+  'Төлбөр QPay-ээр хийгддэг. Картын болон банкны нэвтрэх мэдээлэл манайд ирдэггүй.': 'Payments go through QPay. We never receive your card or bank login details.',
+  'Мэдээллээ устгуулах бол {0} хаягаар бичнэ үү.': 'To have your data deleted, write to {0}.',
+
+  // Contact, page not found, phone booking
+  'Хуудас олдсонгүй': 'Page not found', 'Хаяг буруу эсвэл хуудас устсан байна.': 'The address is wrong or the page was removed.',
+  'Хаяг': 'Address', 'Утас': 'Phone', 'Ажлын цаг': 'Opening hours', 'Өдөр бүр {0}': 'Every day {0}', 'Зам заалгах': 'Get directions', 'Aroma Spa газрын зураг дээр': 'Aroma Spa on the map',
+  'Aroma Spa-ийн хаяг, газрын зураг, утас, ажлын цаг. ХУД, Маршал Таун, King Tower 135-р байр.': 'Address, map, phone and opening hours of Aroma Spa. King Tower, Building 135, Marshal Town, Ulaanbaatar.',
+  'Утсаар': 'By phone', 'Энэ үйлчилгээг утсаар захиална уу.': 'Please book this treatment by phone.', 'Танд тохирох цагаа сонгоорой': 'Choose a time that suits you',
+  'Үйлчилгээ, үнэ': 'Treatments and prices', 'Биеийн спа, массаж, нүүрний арчилгаа, хуйхны эмчилгээний үнэ, хугацаа. Онлайнаар цагаа захиалаарай.': 'Prices and durations of body spa, massage, facials and scalp care. Book online.',
 };
 
 // Texts put together elsewhere; the parts are translated too

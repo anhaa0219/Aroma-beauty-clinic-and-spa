@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { salonInfo } from '@/lib/data';
+import { isBookedOnline } from '@/lib/serviceCategories';
 import { useT } from '@/components/LangProvider';
 
-const className =
-  'inline-flex h-11 items-center rounded-full bg-primary px-5 text-base font-bold whitespace-nowrap text-primary-foreground hover:bg-primary/90';
+const base =
+  'inline-flex items-center rounded-full bg-primary font-bold whitespace-nowrap text-primary-foreground hover:bg-primary/90';
 
-// Treatments without a fixed price can't be paid online → call the salon
-export default function BookButton({ service }) {
+export default function BookButton({ service, large = false }) {
   const t = useT();
-  return service.price ? (
+  const className = `${base} ${large ? 'h-13 px-8 text-lg' : 'h-11 px-5 text-base'}`;
+  return isBookedOnline(service) ? (
     <Link href={`/booking?serviceId=${service.id}`} className={className}>{t('Захиалах')}</Link>
   ) : (
     <a href={`tel:${salonInfo.details.bookingPhone}`} className={className}>{t('Залгах')}</a>

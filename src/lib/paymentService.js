@@ -11,6 +11,7 @@ import {
 import Booking from '@/models/Booking';
 import ProductOrder from '@/models/ProductOrder';
 import { cancelInvoice, createEbarimt, createInvoice, findPaidPayment, isQpaySandbox } from '@/lib/qpay';
+import { giftExpiry } from '@/lib/gift';
 import { paymentToken, safeEqual } from '@/lib/session';
 import { takeFromStock } from '@/lib/shopService';
 
@@ -30,6 +31,13 @@ export const publicBooking = (b) => ({
   serviceName: b.serviceName,
   summary: b.summary,
   delivery: b.delivery,
+  gift: b.gift && {
+    to: b.gift.to,
+    message: b.gift.message,
+    amount: b.gift.amount,
+    expiresAt: b.gift.expiresAt,
+    ...(b.payment?.status === 'paid' && { code: b.gift.code }),
+  },
   date: b.date,
   time: b.time,
   endTime: b.endTime,
@@ -178,6 +186,7 @@ export async function settlePayment({ orderId, token, simulate = false, source =
             'payment.paymentId': paid.paymentId,
             'payment.paidAmount': paid.amount,
             'payment.paidAt': paid.paidAt ? new Date(paid.paidAt) : new Date(),
+            ...(booking.gift && { 'gift.expiresAt': giftExpiry(paid.paidAt || new Date(), booking.gift.months) }),
             ...(late && { 'payment.paidLate': true }),
             ...(paid.simulated && { 'payment.simulated': true }),
             // Claimed together with the payment, so nobody else asks for the same receipt
@@ -269,6 +278,7 @@ const retryGap = (attempts, error) => (notActivated(error) ? 10 : attempts < 2 ?
 export async function retryEbarimts() {
   await connectToDatabase();
   const due = () => ({
+    status: { $ne: 'Cancelled' }, // no receipt (and no confirmation email) for a cancelled order
     'payment.status': 'paid',
     'payment.simulated': { $ne: true },
     'ebarimt.status': { $in: ['pending', 'issuing', 'failed'] },

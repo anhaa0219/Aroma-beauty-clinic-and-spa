@@ -10,7 +10,7 @@ export default async function BookingPage() {
   const t = await getT();
   const services = await getCachedServices();
   return (
-    <div className="w-full min-h-screen flex flex-col bg-muted/30">
+    <div className="w-full min-h-screen flex flex-col bg-lilac-soft">
       <Navbar />
       <Suspense fallback={<div className="py-24 text-center text-primary">{t('Ачаалж байна...')}</div>}>
         <BookingFlow services={services} />
