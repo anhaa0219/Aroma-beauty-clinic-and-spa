@@ -89,8 +89,8 @@ export async function getOrCreateInvoice({ orderId, token }) {
       description: `Aroma Spa ${orderId}: ${booking.summary || booking.serviceName}`,
       callbackUrl: callbackUrl(orderId),
       lines: [
-        ...(booking.items || []).map((l) => ({ description: l.name || l.serviceName, quantity: l.quantity, unitPrice: l.price, taxCode: l.taxCode })),
-        ...(booking.delivery?.fee ? [{ description: 'Хүргэлт', quantity: 1, unitPrice: booking.delivery.fee }] : []),
+        ...(booking.items || []).map((l) => ({ description: l.name || l.serviceName, quantity: l.quantity, unitPrice: l.price, taxCode: l.taxCode, kind: !isShopOrder(orderId) ? 'treatment' : booking.gift ? 'gift' : 'product' })),
+        ...(booking.delivery?.fee ? [{ description: 'Хүргэлт', quantity: 1, unitPrice: booking.delivery.fee, kind: 'delivery' }] : []),
       ],
       taxCustomer: booking.ebarimt?.type === 'COMPANY' ? booking.ebarimt.register : undefined,
     });
@@ -233,7 +233,6 @@ async function requestEbarimt(booking) {
       paymentId: booking.payment.paymentId,
       receiverType: e.type,
       receiver: e.type === 'COMPANY' ? e.register : booking.customerPhone,
-      mixedLines: isShopOrder(orderId),
     });
     update = {
       $set: {

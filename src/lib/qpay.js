@@ -19,19 +19,24 @@ function config() {
   return { baseUrl: SANDBOX_URL, ...SANDBOX_LOGIN };
 }
 
-// eBarimt 3.0 tax details for invoices (from the salon's tax registration / QPay onboarding)
-//   QPAY_EBARIMT_DISTRICT_CODE        district (дүүрэг) code of the salon, e.g. Khan-Uul
-//   QPAY_EBARIMT_CLASSIFICATION_CODE  product/service classification (БҮТК) code for the treatments
-//   QPAY_EBARIMT_TAX_TYPE             1 = VAT (НӨАТ) payer, 2 = VAT 0%, 3 = VAT exempt (default 1)
-function ebarimtConfig() {
-  const district = process.env.QPAY_EBARIMT_DISTRICT_CODE?.trim();
-  if (!district) return null;
-  return {
-    districtCode: district,
-    classificationCode: process.env.QPAY_EBARIMT_CLASSIFICATION_CODE?.trim() || undefined,
-    taxType: process.env.QPAY_EBARIMT_TAX_TYPE?.trim() || '1',
-  };
-}
+// eBarimt 3.0 tax details of the salon (Даваа ХХК). None of this is secret, so it lives here, not in env vars.
+// QPay issues receipts only for invoices made with the separate eBarimt invoice code (their email of 2026-12-25).
+//   district: 23 = Хан-Уул + 17-р хороо · taxType: 1 = VAT (НӨАТ), 2 = exempt, 3 = VAT 0%
+//   codes: classification (БҮТК) codes from the "GS1" sheet of QPay's API guide
+const EBARIMT_MERCHANT = 'DAVAA_LLC';
+const EBARIMT = { invoiceCode: 'EB_DAVAA_LLC_INVOICE', district: '2317', taxType: '1' };
+const TAX_CODES = {
+  treatment: '9729000', // Гоо сайхны бусад төрлийн үйлчилгээ
+  product: '3532320', // Гоо сайхны тос, арьс арчлах бэлдмэл (a product's own taxCode wins)
+  gift: '3261020', // Эрхийн бичиг
+  delivery: '6813000', // Дотоодын шуудангийн хүргэх үйлчилгээ
+};
+
+// null for any other merchant (the sandbox): no tax details are sent
+const ebarimtConfig = () => (config().username === EBARIMT_MERCHANT ? EBARIMT : null);
+
+// VAT is included in our prices: 1/11 of the line. QPay wants 4 decimals cut off, not rounded (else VAT_AMOUNT_INVALID)
+const vatOf = (amount) => Math.floor((amount * 10_000) / 11) / 10_000;
 
 // Sandbox payments can't be made with a real bank app, so dev/sandbox allows a simulated payment
 export const isQpaySandbox = () => config().baseUrl === SANDBOX_URL;
@@ -84,14 +89,15 @@ async function call(method, path, body) {
 
 /**
  * Create a QPay invoice. The amount always comes from our own booking record.
- * lines: [{ description, quantity, unitPrice, taxCode? }] — treatments or products (must add up to amount)
+ * lines: [{ description, quantity, unitPrice, kind, taxCode? }] — must add up to amount
+ *   kind: 'treatment' | 'product' | 'gift' | 'delivery' (picks the classification code when there is no taxCode)
  * taxCustomer: company register for a company receipt (eBarimt 3.0)
  * Returns { invoiceId, qrText, shortUrl, urls: [{ name, description, logo, link }] }
  */
 export async function createInvoice({ orderId, amount, description, callbackUrl, lines = [], taxCustomer }) {
   const tax = ebarimtConfig();
   const data = await call('POST', '/invoice', {
-    invoice_code: config().invoiceCode,
+    invoice_code: tax ? tax.invoiceCode : config().invoiceCode,
     sender_invoice_no: orderId,
     invoice_receiver_code: 'terminal',
     invoice_description: description.slice(0, 255),
@@ -99,15 +105,17 @@ export async function createInvoice({ orderId, amount, description, callbackUrl,
     callback_url: callbackUrl,
     // eBarimt 3.0: tax details travel with the invoice so the receipt can be issued after payment
     ...(tax && {
-      district_code: tax.districtCode,
+      district_code: tax.district,
       tax_type: tax.taxType,
-      calculate_vat: tax.taxType === '1',
       ...(taxCustomer && { tax_customer_code: taxCustomer }),
       lines: lines.map((l) => ({
         line_description: l.description.slice(0, 255),
         line_quantity: l.quantity,
         line_unit_price: l.unitPrice,
-        ...((l.taxCode || tax.classificationCode) && { classification_code: l.taxCode || tax.classificationCode }),
+        classification_code: l.taxCode || TAX_CODES[l.kind],
+        ...(tax.taxType === '1' && {
+          taxes: [{ tax_code: 'VAT', description: 'НӨАТ', amount: vatOf(l.quantity * l.unitPrice) }],
+        }),
       })),
     }),
   });
@@ -140,17 +148,16 @@ export async function cancelInvoice(invoiceId) {
  * Issue the eBarimt for a paid payment.
  * receiverType: 'CITIZEN' (receiver = phone) or 'COMPANY' (receiver = company register number)
  * QPay registers the receipt with the tax authority. eBarimt must be activated for the merchant by QPay.
- * mixedLines: the invoice lines carry their own classification codes (shop orders)
+ * The tax details come from the invoice lines.
  * Returns { id, qrData, lottery }
  */
-export async function createEbarimt({ paymentId, receiverType, receiver, mixedLines = false }) {
+export async function createEbarimt({ paymentId, receiverType, receiver }) {
   const tax = ebarimtConfig();
   const data = await call('POST', '/ebarimt_v3/create', {
     payment_id: paymentId,
     ebarimt_receiver_type: receiverType,
     ebarimt_receiver: receiver || '',
-    ...(tax && { district_code: tax.districtCode }),
-    ...(!mixedLines && tax?.classificationCode && { classification_code: tax.classificationCode }),
+    ...(tax && { district_code: tax.district }),
   });
   return { id: data.id, qrData: data.ebarimt_qr_data, lottery: data.ebarimt_lottery };
 }
